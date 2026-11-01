@@ -77,7 +77,11 @@ final class SettingsPage
             return;
         }
 
-        if (class_exists('WC_GSMPay')) {
+        // Only where the admin can act on it: the Plugins screen and this gateway's settings.
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        $onPluginsScreen = $screen && $screen->id === 'plugins';
+
+        if (class_exists('WC_GSMPay') && ($onPluginsScreen || self::isCurrentScreen())) {
             $this->notice(
                 'warning',
                 '<strong>کربن:</strong> افزونه قدیمی جی‌اس‌ام پی هنوز فعال است. تنظیمات و سفارش‌های آن به کربن منتقل شده‌اند؛ آن را از صفحه افزونه‌ها غیرفعال کنید.'
