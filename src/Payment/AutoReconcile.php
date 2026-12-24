@@ -103,7 +103,7 @@ final class AutoReconcile
     {
         $orders = wc_get_orders([
             'type' => 'shop_order',
-            'payment_method' => [GatewayId::ID, GatewayId::LEGACY_ID],
+            'payment_method' => GatewayId::ID,
             'status' => ['pending', 'failed'],
             'date_created' => '>' . ($now - self::MAX_AGE),
             'limit' => self::BATCH * 10,

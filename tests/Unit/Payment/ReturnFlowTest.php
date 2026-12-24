@@ -134,14 +134,6 @@ final class ReturnFlowTest extends TestCase
         self::assertSame(ReturnOutcome::INVALID_TOKEN, $this->resolver->resolve($this->order(), 'success', 'tok-2', self::NOW));
     }
 
-    public function testLegacyGsmpayTokenIsAccepted(): void
-    {
-        $this->verifies(true, 'gsm-tok');
-        $order = new WC_Order(['payment_method' => 'WC_GSMPay', 'meta' => [OrderMeta::LEGACY_TOKEN => 'gsm-tok']]);
-
-        self::assertSame(ReturnOutcome::PAID, $this->resolver->resolve($order, 'success', 'gsm-tok', self::NOW));
-    }
-
     public function testBrowserReturnOfPaidOrderCompletesPayment(): void
     {
         $this->verifies(true);

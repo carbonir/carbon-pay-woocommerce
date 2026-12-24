@@ -12,7 +12,7 @@ final class OrderMeta
     public const TOKEN = 'carbon_token';
     public const TOKENS = 'carbon_tokens';
     public const REDIRECT_URL = 'carbon_redirect_url';
-    /** token => Rial amount sent to Carbon. Missing for payments started by 1.0.0 or GSMPay. */
+    /** token => Rial amount sent to Carbon. Missing for payments started by 1.0.0. */
     public const TOKEN_AMOUNTS = 'carbon_token_amounts';
     public const TOKEN_CREATED_AT = 'carbon_token_created_at';
     public const VERIFIED_AT = 'carbon_verified_at';
@@ -23,9 +23,6 @@ final class OrderMeta
     public const LAST_CHECK = 'carbon_last_check';
     public const PAYER_MOBILE = 'payer_mobile';
     public const PAYER_NATIONAL_CODE = 'payer_national_code';
-
-    /** Written by the GSMPay plugin (1.x). Read as a fallback until LegacyMigration has run. */
-    public const LEGACY_TOKEN = 'gsmpay_token';
 
     public const STATUS_PAID = 'paid';
     /** Carbon received an amount other than the order total; a person must decide. */
@@ -40,9 +37,7 @@ final class OrderMeta
 
     public static function token(WC_Order $order): string
     {
-        $token = (string) $order->get_meta(self::TOKEN);
-
-        return $token !== '' ? $token : (string) $order->get_meta(self::LEGACY_TOKEN);
+        return (string) $order->get_meta(self::TOKEN);
     }
 
     /**

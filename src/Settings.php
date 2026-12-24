@@ -11,7 +11,6 @@ namespace Carbon\Pay;
 final class Settings
 {
     public const OPTION = 'woocommerce_WC_Carbon_Pay_settings';
-    public const LEGACY_OPTION = 'woocommerce_WC_GSMPay_settings';
 
     public const TITLE = 'کربن — پرداخت با قدرت خرید';
     public const API_BASE = 'https://api.carbon.ir';

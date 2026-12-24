@@ -32,7 +32,6 @@ final class StatusView
     public function register(): void
     {
         add_action('woocommerce_thankyou_' . GatewayId::ID, [$this, 'renderThankYou'], 5);
-        add_action('woocommerce_thankyou_' . GatewayId::LEGACY_ID, [$this, 'renderThankYou'], 5);
         add_action('woocommerce_view_order', [$this, 'renderViewOrder'], 5);
     }
 
@@ -83,8 +82,7 @@ final class StatusView
         ], Plugin::callbackUrl($order));
         $urls = [
             // The receipt step starts a fresh Carbon payment; the pay form lets the payer pick another method.
-            // GSMPay orders have no receipt step here (see Handoff), so they start from the form.
-            'pay' => $order->get_checkout_payment_url($order->get_payment_method() === GatewayId::ID),
+            'pay' => $order->get_checkout_payment_url(true),
             'other' => $order->get_checkout_payment_url(),
             'recheck' => $recheck,
             'app' => self::APP_URL,

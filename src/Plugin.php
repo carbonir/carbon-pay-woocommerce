@@ -5,7 +5,6 @@ namespace Carbon\Pay;
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 use Carbon\Pay\Admin\ConnectionCheck;
 use Carbon\Pay\Admin\DashboardWidget;
-use Carbon\Pay\Admin\LegacyOrders;
 use Carbon\Pay\Admin\ReportsPage;
 use Carbon\Pay\Admin\OrderScreen;
 use Carbon\Pay\Admin\SettingsPage;
@@ -18,7 +17,6 @@ use Carbon\Pay\Currency\Currencies;
 use Carbon\Pay\Frontend\Handoff;
 use Carbon\Pay\Frontend\StatusView;
 use Carbon\Pay\Gateway\Gateway;
-use Carbon\Pay\Migration\LegacyMigration;
 use Carbon\Pay\Payment\AutoReconcile;
 use Carbon\Pay\Payment\PaymentRequestBuilder;
 use Carbon\Pay\Payment\PaymentStarter;
@@ -62,7 +60,7 @@ final class Plugin
 
     public static function activate(): void
     {
-        update_option(LegacyMigration::VERSION_OPTION, '');
+        update_option(Upgrade::VERSION_OPTION, '');
     }
 
     public static function deactivate(): void
@@ -88,7 +86,7 @@ final class Plugin
         }
 
         (new Currencies())->register();
-        (new LegacyMigration())->register();
+        (new Upgrade())->register();
 
         add_filter('woocommerce_payment_gateways', static function ($gateways) {
             $gateways[] = Gateway::class;
@@ -102,17 +100,12 @@ final class Plugin
         });
 
         add_action('woocommerce_api_' . strtolower(GatewayId::ID), [$this, 'handleReturn']);
-        if (!class_exists('WC_GSMPay')) {
-            // Callbacks of payments started by the GSMPay plugin before the upgrade.
-            add_action('woocommerce_api_' . strtolower(GatewayId::LEGACY_ID), [$this, 'handleReturn']);
-        }
 
         $this->assets()->hook();
         $this->handoff()->register();
         (new StatusView($this->tokenTtl()))->register();
         (new SettingsPage())->register();
         (new ConnectionCheck())->register();
-        (new LegacyOrders())->register();
         (new OrderScreen())->register();
 
         $reports = new Reports();

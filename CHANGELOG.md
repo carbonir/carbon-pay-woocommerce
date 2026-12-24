@@ -16,7 +16,7 @@ Fixes the issues of a merchant's review of 1.0.0.
 - The «وضعیت نامشخص» card no longer offers to pay again.
 
 ### Changed
-- GSMPay orders are migrated only on request, with a count beforehand and a rollback.
+- Activating or updating the plugin no longer changes older orders; a job 1.0.0 left queued is cancelled.
 - The payer's national code is masked on the order screen; `carbon_pay_identity_capability` decides who can reveal it.
 - The order screen shows the amount sent to Carbon and the last check.
 
@@ -34,7 +34,7 @@ Fixes the issues of a merchant's review of 1.0.0.
 
 ## 1.0.0
 
-First public release. Replaces `gsmpay-woocommerce` 1.1.0.
+First public release.
 
 ### Payments
 - Pay with Carbon purchasing power (cash, gold and silver, crypto, credit and instalments) through the Carbon CPG API (`/v1/cpg/payments`, `/verify`).
@@ -51,9 +51,6 @@ First public release. Replaces `gsmpay-woocommerce` 1.1.0.
 - «بررسی اتصال» checks the merchant code as typed against Carbon and reports whether the code is accepted, the gateway is inactive, the server IP is not whitelisted, or Carbon is unreachable. Nothing is created at Carbon.
 - The settings show the return URL to register in the Carbon merchant panel.
 - A «پرداخت کربن» box on the order screen shows the payer details, the payment status and the Carbon reference.
-
-### Migration from GSMPay
-- Settings and orders move to Carbon Pay automatically, in batches through Action Scheduler. In-flight GSMPay payments still complete. Legacy data is kept for rollback. See [docs/migration.md](docs/migration.md).
 
 ### Design
 - One scoped stylesheet (`.carbon-pay`, no `!important`) that works on light and dark storefronts and right-to-left themes.

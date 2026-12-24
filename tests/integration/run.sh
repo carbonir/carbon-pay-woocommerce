@@ -62,8 +62,8 @@ fi
 echo "$(wp plugin get woocommerce --field=version) WooCommerce installed"
 wp option update woocommerce_coming_soon no >/dev/null   # new stores hide their pages from visitors
 
-# A GSMPay 1.x installation to migrate from.
-wp option update woocommerce_WC_GSMPay_settings '{"enabled":"yes","title":"جی‌اس‌ام پی","description":"x","merchant_code":"MRC-LEGACY"}' --format=json >/dev/null
+# Settings an earlier version saved.
+wp option update woocommerce_WC_Carbon_Pay_settings '{"enabled":"yes","title":"x","merchant_code":"MRC-1"}' --format=json >/dev/null
 wp plugin activate carbon-pay-for-woocommerce >/dev/null
 
 wp eval-file wp-content/plugins/carbon-pay-for-woocommerce/tests/integration/smoke.php setup > /tmp/cpw-setup.log 2>&1 || { grep -v HTTP_HOST /tmp/cpw-setup.log; exit 1; }

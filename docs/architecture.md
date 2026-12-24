@@ -29,7 +29,7 @@ On payment creation, only `validation` errors reach the payer, as specific messa
 ## Amounts and permissions
 
 - **Amount sent**: `carbon_token_amounts` keeps the Rial amount each token was created with. Verify is asked with that amount, and its answer must name the same token and amount. If it is paid but the order now costs something else, the order goes **on hold** for a person (`carbon_payment_status = review`). Tokens from 1.0.0 have no recorded amount; `Money::toRialAs10()` recomputes what 1.0.0 sent, a tenth of the price for IRHR and IRHT.
-- **Order key**: a callback with a known token but no key (GSMPay's) is still verified, but the browser is sent to the shop page with a neutral notice. The order page needs the key or the logged-in owner. A wrong key is refused.
+- **Order key**: a callback with a known token but no key is still verified, but the browser is sent to the shop page with a neutral notice. The order page needs the key or the logged-in owner. A wrong key is refused.
 - **Server callbacks** get 200 for a final result, 503 while there is none (so the sender retries) and 404 for an unknown order.
 - **Concurrency**: callback, manual check and background check take one MySQL lock per order (`OrderLock`) and reload the order before deciding.
 
@@ -58,7 +58,7 @@ AutoReconcile (WP-Cron, 5 min) ────────────────�
 carbon-pay-woocommerce.php   bootstrap + autoloader
 src/
   Plugin.php    hook wiring, callback URL, server IP, logging
-  Settings.php  GatewayId.php  Assets.php
+  Settings.php  GatewayId.php  Assets.php  Upgrade.php (cleanup after an update)
   Api/          CarbonApi (create / verify), WpHttpClient, Response, ApiException (error kinds)
   Payment/      PaymentRequestBuilder, PaymentStarter, ReturnResolver/Handler/Outcome/Response,
                 ErrorPresenter, PayerError, Reconciler, AutoReconcile (WP-Cron), TokenVerifier (verify + amount check), OrderLock
@@ -67,12 +67,10 @@ src/
   Blocks/       BlocksSupport (block checkout)
   Frontend/     Handoff (order-pay), StatusView (thank-you / view-order)
   Admin/        SettingsPage, OrderScreen (payer details, «پرداخت کربن» metabox), ConnectionCheck,
-                LegacyOrders (GSMPay order migration panel),
                 ReportsPage («گزارش کربن», reconcile AJAX, CSV export), DashboardWidget
   Report/       ReportRow, Period, CarbonReport (pure aggregation), ReportFormat, ApiHealth, WcOrderSource, Reports (cache)
   Currency/     Currencies (IRHR / IRHT registration)
   Order/        OrderMeta (meta keys)
-  Migration/    LegacyMigration (GSMPay → Carbon)
   Support/      PersianText, Validation, Money, Format
   View/         Template (theme-overridable renderer)
 templates/      markup from the «Carbon WooCommerce Gateway» design (override under {theme}/carbon-pay/)

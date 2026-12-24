@@ -9,7 +9,6 @@
 use Carbon\Pay\Admin\OrderScreen;
 use Carbon\Pay\Frontend\StatusView;
 use Carbon\Pay\GatewayId;
-use Carbon\Pay\Migration\LegacyMigration;
 use Carbon\Pay\Order\OrderMeta;
 use Carbon\Pay\Payment\AutoReconcile;
 use Carbon\Pay\Payment\OrderLock;
@@ -52,41 +51,14 @@ function cpw_gateway(): Carbon\Pay\Gateway\Gateway
 if ($phase === 'setup') {
     WP_CLI::line('WooCommerce ' . WC()->version . ' / WordPress ' . get_bloginfo('version') . ' / PHP ' . PHP_VERSION);
 
-    // --- Migration from GSMPay -------------------------------------------------------------
+    // --- Update from 1.0.0 --------------------------------------------------------------------
     $settings = get_option(Settings::OPTION);
-    cpw_check(is_array($settings) && $settings['merchant_code'] === 'MRC-LEGACY' && $settings['enabled'] === 'yes', 'legacy settings migrated', $settings);
-    cpw_check(!array_intersect_key($settings, array_flip(Settings::OBSOLETE_KEYS)), 'no title / description / environment saved', $settings);
+    cpw_check($settings === ['enabled' => 'yes', 'merchant_code' => 'MRC-1'], 'settings kept, obsolete title removed', $settings);
 
     $product = new WC_Product_Simple();
     $product->set_name('گوشی سامسونگ Galaxy A55');
     $product->set_regular_price('18500000');
     $product->save();
-
-    $legacy = wc_create_order();
-    $legacy->add_product($product, 1);
-    $legacy->set_payment_method(GatewayId::LEGACY_ID);
-    $legacy->update_meta_data('gsmpay_token', 'gsm-legacy-token');
-    $legacy->calculate_totals();
-    $legacy->set_status('processing');
-    $legacy->save();
-
-    $legacy->set_payment_method_title('جی‌اس‌ام پی');
-    $legacy->save();
-
-    cpw_check((new LegacyMigration())->runOrderBatch() === 0, 'orders are not migrated unless the merchant asks');
-    cpw_check(LegacyMigration::count(LegacyMigration::MIGRATE) === 1 && LegacyMigration::count(LegacyMigration::ROLLBACK) === 0, 'one order to migrate');
-    LegacyMigration::start(LegacyMigration::MIGRATE);
-    (new LegacyMigration())->runOrderBatch();
-    cpw_check(LegacyMigration::runningJob() === '' && LegacyMigration::count(LegacyMigration::ROLLBACK) === 1, 'migration finished, rollback offered');
-    LegacyMigration::start(LegacyMigration::ROLLBACK);
-    (new LegacyMigration())->runOrderBatch();
-    $legacy = wc_get_order($legacy->get_id());
-    cpw_check($legacy->get_payment_method() === GatewayId::LEGACY_ID && $legacy->get_payment_method_title() === 'جی‌اس‌ام پی', 'rollback restores method and title', $legacy->get_payment_method_title());
-    LegacyMigration::start(LegacyMigration::MIGRATE);
-    (new LegacyMigration())->runOrderBatch();
-    $legacy = wc_get_order($legacy->get_id());
-    cpw_check($legacy->get_payment_method() === GatewayId::ID, 'legacy order moved to WC_Carbon_Pay', $legacy->get_payment_method());
-    cpw_check($legacy->get_meta(OrderMeta::TOKEN) === 'gsm-legacy-token', 'legacy token copied');
 
     // --- Gateway registration ---------------------------------------------------------------
     update_option('woocommerce_currency', 'IRT');
@@ -269,17 +241,17 @@ if ($phase === 'browser') {
     WP_CLI::line('pay_id ' . $pay->get_id());
     WP_CLI::line('pay_url ' . $pay->get_checkout_payment_url());
 
-    // A return without the order key, as GSMPay callbacks were.
+    // A return without the order key.
     $keyless = $new();
-    $keyless->set_payment_method(GatewayId::LEGACY_ID);
-    $keyless->update_meta_data(OrderMeta::LEGACY_TOKEN, 'gsm-tok');
+    $keyless->set_payment_method(GatewayId::ID);
+    $keyless->update_meta_data(OrderMeta::TOKEN, 'tok-keyless');
     $keyless->save();
     WP_CLI::line('keyless_id ' . $keyless->get_id());
     WP_CLI::line('keyless_key ' . $keyless->get_order_key());
-    WP_CLI::line('keyless_url ' . add_query_arg(['wc_order' => $keyless->get_id(), 'status' => 'success', 'token' => 'gsm-tok'], Plugin::callbackBaseUrl()));
+    WP_CLI::line('keyless_url ' . add_query_arg(['wc_order' => $keyless->get_id(), 'status' => 'success', 'token' => 'tok-keyless'], Plugin::callbackBaseUrl()));
 
     cpw_queue([
-        [200, ['data' => ['token' => 'gsm-tok', 'invoice_amount' => 185000000, 'is_paid' => true]]],
+        [200, ['data' => ['token' => 'tok-keyless', 'invoice_amount' => 185000000, 'is_paid' => true]]],
         [200, ['data' => ['token' => 'tok-pay', 'redirect_url' => 'https://cpg.carbon.ir/payments/tok-pay']]],
     ]);
     exit(0);

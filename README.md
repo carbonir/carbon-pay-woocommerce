@@ -49,7 +49,6 @@ The plugin is built for Iranian stores. It has a Persian, right-to-left interfac
 | ✅ **Inline payer errors** | Mobile and national-code mismatches (Shahkar), inquiry outages, minimum amounts and non-Persian names are shown next to the field. Merchant-side errors are logged and never shown to customers. |
 | 🔌 **One-click connection check** | Checks your merchant code and server IP whitelist against Carbon before you go live, without creating a payment. |
 | ⚡ **HPOS compatible** | Works with WooCommerce High-Performance Order Storage. All order data goes through the order API. |
-| 🔁 **Migrates from GSMPay** | Moves settings and orders over automatically, and payments that were in progress still complete. |
 | 🎨 **Fits any theme** | One scoped stylesheet with no `!important`. It works on light and dark storefronts and in RTL. The Vazirmatn font and Phosphor icons are bundled, with no CDN. |
 
 ## Screenshots
@@ -114,8 +113,6 @@ The plugin is built for Iranian stores. It has a Persian, right-to-left interfac
 
 Errors that customers should not see (merchant code, IP whitelist, server errors) are logged under **WooCommerce › Status › Logs**, source `carbon-pay`.
 
-> **Upgrading from GSMPay?** Activate Carbon Pay first, then deactivate `gsmpay-woocommerce`. Settings move over automatically; orders move only when you ask, and that can be undone. See [docs/migration.md](docs/migration.md).
-
 ## FAQ
 
 <details>
@@ -176,7 +173,6 @@ add_filter('carbon_pay_api_base', fn () => 'https://stage-api.carbon.ir');
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | Payment flow, code layout, hooks, known limitations |
 | [docs/development.md](docs/development.md) | Local setup, manual test checklist, release |
-| [docs/migration.md](docs/migration.md) | What the GSMPay → Carbon Pay migration changes |
 | [docs/publishing.md](docs/publishing.md) | WordPress.org submission checklist |
 | [readme.txt](readme.txt) · [docs/readme-fa.txt](docs/readme-fa.txt) | WordPress.org readme (English) · Persian source for the fa_IR translation |
 | [CHANGELOG.md](CHANGELOG.md) | Release notes |

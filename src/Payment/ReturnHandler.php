@@ -12,8 +12,8 @@ use WC_Order;
  *  - carbon-service's `orders:webhook`, server to server → plain JSON, no session.
  *
  * Two separate permissions:
- *  - to have a payment checked: the order key, or a token this order was given (GSMPay callbacks carry
- *    no key). Whether it was paid is still decided by verify only;
+ *  - to have a payment checked: the order key, or a token this order was given (a return can
+ *    arrive without the key). Whether it was paid is still decided by verify only;
  *  - to be sent to the order's private page: the order key, or being logged in as its customer.
  */
 final class ReturnHandler

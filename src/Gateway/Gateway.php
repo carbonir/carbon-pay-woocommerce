@@ -3,7 +3,6 @@
 namespace Carbon\Pay\Gateway;
 
 use Carbon\Pay\Admin\ConnectionCheck;
-use Carbon\Pay\Admin\LegacyOrders;
 use Carbon\Pay\Admin\SettingsPage;
 use Carbon\Pay\Api\ApiException;
 use Carbon\Pay\Checkout\PayerDetails;
@@ -119,7 +118,7 @@ class Gateway extends WC_Payment_Gateway
             'check_url' => admin_url('admin-ajax.php'),
             'check_nonce' => wp_create_nonce(ConnectionCheck::ACTION),
             'last_check' => ConnectionCheck::lastResult(Settings::load()->merchantCode()),
-        ]) . LegacyOrders::render();
+        ]);
         echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template.
     }
 

@@ -52,7 +52,7 @@ $carbon_pay_connection = $health['connection'];
             <span class="cp-tile cp-tile--ink"><span class="cp-mark" role="img" aria-label="کربن"></span></span>
             <span class="cp-row__text">
                 <h1 class="cp-report__title">گزارش کربن</h1>
-                <span class="cp-row__sub">فروش، پرداخت‌ها و سلامت اتصال درگاه کربن · به‌روز شده در <?php echo esc_html($generated_at); ?></span>
+                <span class="cp-row__sub">فروش، پرداخت‌ها و وضعیت اتصال درگاه کربن · به‌روز شده در <?php echo esc_html($generated_at); ?></span>
             </span>
         </div>
         <div class="cp-report__tools">
@@ -161,7 +161,7 @@ $carbon_pay_connection = $health['connection'];
 
     <div class="cp-grid cp-grid--2">
         <section class="cp-card">
-            <h2 class="cp-card__title">سلامت اتصال به کربن</h2>
+            <h2 class="cp-card__title">وضعیت اتصال به کربن</h2>
             <p class="cp-card__sub">درخواست‌های این فروشگاه به API کربن</p>
             <?php if (is_array($carbon_pay_connection)) : ?>
                 <div class="cp-alert cp-alert--<?php echo esc_attr($carbon_pay_connection['status']); ?>"><i class="ph-fill <?php echo $carbon_pay_connection['status'] === 'success' ? 'ph-check-circle' : 'ph-warning-circle'; ?>" aria-hidden="true"></i><div class="cp-alert__body"><span class="cp-alert__title"><?php echo esc_html($carbon_pay_connection['title']); ?></span><span class="cp-alert__text">آخرین «بررسی اتصال»<?php echo (int) $carbon_pay_connection['checked_at'] > 0 ? '، ' . esc_html(ReportFormat::dateTime((int) $carbon_pay_connection['checked_at'], wp_timezone())) : ''; ?> · <a class="cp-link" href="<?php echo esc_url($settings_url); ?>">بررسی دوباره</a></span></div></div>

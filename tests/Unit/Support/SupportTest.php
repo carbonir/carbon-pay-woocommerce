@@ -13,7 +13,7 @@ final class SupportTest extends TestCase
     public function testConvertsPersianAndArabicIndicDigits(): void
     {
         self::assertSame('09121234567', PersianText::toEnglishDigits('۰۹۱۲۱۲۳۴۵۶۷'));
-        // Arabic-Indic zero (U+0660) was missing in the GSMPay plugin.
+        // Arabic-Indic zero (U+0660) is easy to miss.
         self::assertSame('0012345679', PersianText::toEnglishDigits('٠٠١٢٣٤٥٦٧٩'));
     }
 

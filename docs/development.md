@@ -42,23 +42,6 @@ Run each on both checkouts (`shop.sh checkout classic` / `blocks`), logged in as
 | Order created in wp-admin, paid from its «پرداخت سفارش» link | Mobile and national code asked, names read from the order, hand-off card |
 | Block checkout, another method selected | No mobile or national code field anywhere on the page |
 
-### Migration from GSMPay
-
-To test the upgrade path, install the old plugin into the test shop before activating Carbon Pay:
-
-```bash
-SHOP=../carbon-test-shop/shop.sh
-$SHOP reset && $SHOP up
-$SHOP wp plugin deactivate carbon-pay-for-woocommerce
-podman cp ../gsmpay-woocommerce carbon-shop-wp:/var/www/html/wp-content/plugins/   # docker cp with ENGINE=docker
-$SHOP wp plugin activate gsmpay-woocommerce
-# configure GSMPay in wp-admin and place an order with it, then:
-$SHOP wp plugin activate carbon-pay-for-woocommerce
-$SHOP wp plugin deactivate gsmpay-woocommerce
-```
-
-See [migration.md](migration.md) for what to check.
-
 ## Automated tests
 
 ```bash
@@ -69,7 +52,7 @@ podman run --rm -v "$PWD":/app:Z -w /app docker.io/library/composer:2 sh -c 'com
 npm test
 
 # Integration smoke test: throwaway WordPress + WooCommerce in Podman, Carbon API faked by a mu-plugin
-# (migration, gateway + block registration, rendering, payment, webhook with status=failed, no Carbon refunds)
+# (gateway + block registration, rendering, payment, webhook with status=failed, no Carbon refunds)
 tests/integration/run.sh            # WC_ZIP=/path/woocommerce.zip if wordpress.org is unreachable
 KEEP=1 tests/integration/run.sh     # leave it running on http://localhost:8099 (admin / admin)
 ```

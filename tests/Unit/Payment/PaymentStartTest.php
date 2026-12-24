@@ -237,15 +237,4 @@ final class PaymentStartTest extends TestCase
         self::assertSame('', $order->get_meta(OrderMeta::TOKEN));
         self::assertSame([], $order->notes);
     }
-
-    public function testLegacyTokenIsReadUntilMigrated(): void
-    {
-        $order = new WC_Order(['meta' => [OrderMeta::LEGACY_TOKEN => 'gsm-tok']]);
-
-        self::assertSame('gsm-tok', OrderMeta::token($order));
-        self::assertSame(['gsm-tok'], OrderMeta::tokens($order));
-
-        $order->update_meta_data(OrderMeta::TOKEN, 'carbon-tok');
-        self::assertSame('carbon-tok', OrderMeta::token($order));
-    }
 }

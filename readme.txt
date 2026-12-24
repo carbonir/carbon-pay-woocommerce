@@ -16,7 +16,6 @@ Carbon Pay connects your WooCommerce store to the Carbon payment gateway (CPG). 
 
 * Classic and block checkout
 * HPOS (High-Performance Order Storage) compatible
-* Migration from the GSMPay plugin: settings automatically, orders when you choose to
 * Sales reports, and a background check that finds payments whose return to the store was lost
 * Persian (fa_IR) interface, designed for right-to-left stores
 
@@ -66,10 +65,6 @@ No. Customers see the same Carbon name and copy in every store, so the title and
 
 No. Refunds are handled with Carbon directly. WooCommerce can still record a manual refund on the order.
 
-= I used the GSMPay plugin. =
-
-Activate Carbon Pay, then deactivate GSMPay. Your settings are copied automatically, and payments that were in progress still complete. Old orders stay as they are. To move them to Carbon Pay, use the panel under the gateway settings; it shows how many orders will change and lets you undo it.
-
 == Credits ==
 
 * Vazirmatn font by Saber Rastikerdar and contributors, SIL Open Font License 1.1.
@@ -94,9 +89,9 @@ Activate Carbon Pay, then deactivate GSMPay. Your settings are copied automatica
 * Fixed: in block checkout, the mobile and national code fields appear only when Carbon is selected.
 * Fixed: a paid order no longer stays unpaid when the return to the store is lost. Unpaid orders are checked every five minutes, and Carbon is told to retry when the result is not final.
 * Fixed: a payment whose amount no longer matches the order is put on hold instead of completing it.
-* New: Carbon report with sales, payment outcomes, API health, CSV export and a list of orders to check.
+* New: Carbon report with sales, payment outcomes, connection status, CSV export and a list of orders to check.
 * New: the national code is masked on the order screen. Shop managers can reveal it.
-* Changed: GSMPay orders are migrated only when you ask, and the migration can be undone.
+* Changed: activating or updating the plugin no longer changes older orders.
 
 = 1.0.0 =
 * First public release.
@@ -104,7 +99,6 @@ Activate Carbon Pay, then deactivate GSMPay. Your settings are copied automatica
 * Classic and block checkout, HPOS compatible.
 * Clear result pages for every payment outcome: paid, pending, status unknown, cancelled, expired and failed.
 * Connection check in the settings for the merchant code and the server IP whitelist.
-* Automatic migration of settings and orders from the GSMPay plugin.
 
 == Upgrade Notice ==
 
@@ -112,4 +106,4 @@ Activate Carbon Pay, then deactivate GSMPay. Your settings are copied automatica
 Security and payment fixes; update soon. If your store currency is thousand Rial or thousand Toman, stop taking Carbon payments until you have updated.
 
 = 1.0.0 =
-First public release. If you use the GSMPay plugin, activate Carbon Pay and then deactivate GSMPay.
+First public release.
