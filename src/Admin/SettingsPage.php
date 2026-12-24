@@ -88,7 +88,7 @@ final class SettingsPage
         if (class_exists('WC_GSMPay') && ($onPluginsScreen || self::isCurrentScreen())) {
             $this->notice(
                 'warning',
-                '<strong>کربن:</strong> افزونه قدیمی جی‌اس‌ام پی هنوز فعال است. تنظیمات و سفارش‌های آن به کربن منتقل شده‌اند؛ آن را از صفحه افزونه‌ها غیرفعال کنید.'
+                '<strong>کربن:</strong> افزونه قدیمی جی‌اس‌ام پی هنوز فعال است. تنظیمات آن به کربن منتقل شده است؛ آن را از صفحه افزونه‌ها غیرفعال کنید.'
             );
         }
 

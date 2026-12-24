@@ -53,7 +53,8 @@ final class PaymentStartTest extends TestCase
 
         self::assertSame([
             'reference' => '77', 'name' => 'گوشی سامسونگ Galaxy A55', 'quantity' => 1,
-            'unit_price' => 185000000, 'unit_discount' => 0, 'unit_tax_amount' => 16650000, 'is_product' => true,
+            // The negative fee (-50,000 Toman), which Carbon cannot take as a line of its own.
+            'unit_price' => 185000000, 'unit_discount' => 500000, 'unit_tax_amount' => 16650000, 'is_product' => true,
         ], $payload['items'][0]);
 
         // 2 × 500,000 with 100,000 total discount → 50,000 per unit.
@@ -61,13 +62,116 @@ final class PaymentStartTest extends TestCase
         self::assertSame(500000, $payload['items'][1]['unit_discount']);
         self::assertSame(405000, $payload['items'][1]['unit_tax_amount']);
 
-        // Only the positive fee: CPG rejects negative unit prices.
         self::assertSame('FEE-9', $payload['items'][2]['reference']);
         self::assertFalse($payload['items'][2]['is_product']);
 
         self::assertSame('SEND-COST', $payload['items'][3]['reference']);
         self::assertSame(2500000, $payload['items'][3]['unit_price']);
         self::assertCount(4, $payload['items']);
+
+        self::assertSame($payload['invoice_amount'], self::sum($payload['items']));
+    }
+
+    /** Carbon's documented contract: price, discount and tax are per unit. */
+    private static function sum(array $items): int
+    {
+        return array_sum(array_map(static function (array $item) {
+            return $item['quantity'] * ($item['unit_price'] - $item['unit_discount'] + $item['unit_tax_amount']);
+        }, $items));
+    }
+
+    private static function items(WC_Order $order): array
+    {
+        return (new PaymentRequestBuilder())->build($order, 'cb', 'm', 'n')['items'];
+    }
+
+    /**
+     * B-04, the example of the review: 3 × 7,000,000 − 1,000,000 + 500,000 shipping = 20,500,000 Rial.
+     */
+    public function testDiscountThatDoesNotDivideEvenlyStillAddsUp(): void
+    {
+        $items = self::items(new WC_Order([
+            'currency' => 'IRR', 'total' => 20500000.0, 'shipping_total' => 500000.0,
+            'items' => [new WC_Order_Item_Product(['id' => 1, 'name' => 'کالا', 'product_id' => 5, 'quantity' => 3, 'subtotal' => 21000000.0, 'total' => 20000000.0])],
+        ]));
+
+        self::assertSame(20500000, self::sum($items));
+        self::assertSame([[1, 333334], [2, 333333], [1, 0]], array_map(static function (array $item) {
+            return [$item['quantity'], $item['unit_discount']];
+        }, $items));
+        self::assertSame(['5', '5', 'SEND-COST'], array_column($items, 'reference'));
+    }
+
+    public function testNegativeFeeBecomesADiscountOfTheLargestLine(): void
+    {
+        $items = self::items(new WC_Order([
+            'currency' => 'IRT', 'total' => 90000.0,
+            'items' => [
+                new WC_Order_Item_Product(['id' => 1, 'name' => 'الف', 'product_id' => 1, 'quantity' => 1, 'subtotal' => 20000.0, 'total' => 20000.0]),
+                new WC_Order_Item_Product(['id' => 2, 'name' => 'ب', 'product_id' => 2, 'quantity' => 1, 'subtotal' => 80000.0, 'total' => 80000.0]),
+            ],
+            'fees' => [new WC_Order_Item_Fee(['id' => 3, 'name' => 'تخفیف ویژه', 'total' => -10000.0])],
+        ]));
+
+        self::assertSame([0, 100000], array_column($items, 'unit_discount'));
+        self::assertSame(900000, self::sum($items));
+    }
+
+    public function testAmountNoLineExplainsGetsItsOwnRow(): void
+    {
+        $items = self::items(new WC_Order(['currency' => 'IRR', 'total' => 1000.0, 'items' => [
+            new WC_Order_Item_Product(['id' => 1, 'name' => 'الف', 'product_id' => 1, 'quantity' => 1, 'subtotal' => 990.0, 'total' => 990.0]),
+        ]]));
+
+        self::assertSame('ADJUSTMENT', $items[1]['reference']);
+        self::assertSame(10, $items[1]['unit_price']);
+        self::assertFalse($items[1]['is_product']);
+    }
+
+    /**
+     * Any mix of quantities, coupons, taxes and fees: exact sum, and nothing CreateOnlineValidator refuses.
+     */
+    public function testItemsAlwaysAddUpToTheInvoiceAmount(): void
+    {
+        mt_srand(20261225);
+        foreach (['IRR', 'IRT', 'IRHR', 'IRHT'] as $currency) {
+            for ($run = 0; $run < 500; $run++) {
+                $lines = [];
+                $total = 0.0;
+                for ($i = mt_rand(1, 5); $i > 0; $i--) {
+                    $subtotal = mt_rand(1, 9000000) / mt_rand(1, 7);
+                    $paid = $subtotal * mt_rand(0, 100) / 100;
+                    $tax = $paid * 0.1;
+                    $total += $paid + $tax;
+                    $lines[] = new WC_Order_Item_Product(['id' => $i, 'name' => 'x', 'product_id' => $i, 'quantity' => mt_rand(1, 13), 'subtotal' => $subtotal, 'total' => $paid, 'total_tax' => $tax]);
+                }
+                $fee = $total * mt_rand(-90, 50) / 100;
+                $order = new WC_Order(['currency' => $currency, 'total' => round($total + $fee), 'items' => $lines, 'fees' => [new WC_Order_Item_Fee(['id' => 1, 'name' => 'f', 'total' => $fee])]]);
+
+                $payload = (new PaymentRequestBuilder())->build($order, 'cb', 'm', 'n');
+                self::assertSame($payload['invoice_amount'], self::sum($payload['items']));
+                foreach ($payload['items'] as $item) {
+                    self::assertGreaterThanOrEqual(1, $item['quantity']);
+                    self::assertGreaterThanOrEqual(0, min($item['unit_price'], $item['unit_discount'], $item['unit_tax_amount']));
+                }
+            }
+        }
+    }
+
+    public function testChangedTotalGetsANewTokenInsteadOfTheOldAmount(): void
+    {
+        $http = (new FakeHttpClient())
+            ->respond(200, ['data' => ['token' => 'tok-1', 'redirect_url' => 'u1']])
+            ->respond(200, ['data' => ['token' => 'tok-2', 'redirect_url' => 'u2']]);
+        $starter = new PaymentStarter(new CarbonApi($http, 'https://api.carbon.ir', 'MRC'), new PaymentRequestBuilder(), 1200);
+        $order = $this->order();
+
+        $starter->start($order, 'cb', 'm', 'n', self::NOW);
+        self::assertSame(213960000, OrderMeta::sentAmount($order, 'tok-1'));
+
+        $order->total = 21500000.0;
+        self::assertSame('u2', $starter->start($order, 'cb', 'm', 'n', self::NOW + 5));
+        self::assertSame(['tok-1' => 213960000, 'tok-2' => 215000000], $order->get_meta(OrderMeta::TOKEN_AMOUNTS));
     }
 
     public function testStartCreatesTokenAndRemembersIt(): void

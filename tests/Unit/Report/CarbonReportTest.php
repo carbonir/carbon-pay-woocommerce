@@ -186,4 +186,14 @@ final class CarbonReportTest extends TestCase
         $this->assertNull((new ReportRow(['state' => ReportRow::PAID, 'tokenCreatedAt' => 90, 'verifiedAt' => 50]))->timeToPay());
         $this->assertNull((new ReportRow(['state' => ReportRow::FAILED, 'tokenCreatedAt' => 10, 'verifiedAt' => 50]))->timeToPay());
     }
+
+    public function testPaymentOfAnotherAmountIsNotShownAsUnpaid(): void
+    {
+        $row = new \Carbon\Pay\Report\ReportRow(['carbon' => true, 'attempts' => 1, 'status' => 'on-hold', 'checkResult' => 'review']);
+        self::assertTrue($row->needsReview());
+        self::assertTrue($row->needsAttention());
+
+        $row->status = 'pending';
+        self::assertFalse($row->needsReview(), 'Someone reopened the order.');
+    }
 }

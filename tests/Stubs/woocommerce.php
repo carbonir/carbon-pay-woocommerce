@@ -176,6 +176,9 @@ class WC_Order
     public function set_payment_method_title($title) { $this->payment_method_title = $title; }
     public function get_customer_id() { return $this->customer_id; }
     public function get_transaction_id() { return $this->transaction_id; }
+    public function set_transaction_id($id) { $this->transaction_id = $id; }
+    public function get_payment_method_title() { return $this->payment_method_title; }
+    public function read_meta_data($force = false) {}
 
     public function get_items($type = 'line_item')
     {

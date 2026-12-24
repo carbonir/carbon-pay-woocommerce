@@ -3,9 +3,7 @@
 namespace Carbon\Pay\Payment;
 
 use Carbon\Pay\Api\ApiException;
-use Carbon\Pay\Api\CarbonApi;
 use Carbon\Pay\Order\OrderMeta;
-use Carbon\Pay\Support\Money;
 use WC_Order;
 
 /**
@@ -14,15 +12,15 @@ use WC_Order;
  */
 final class ReturnResolver
 {
-    /** @var CarbonApi */
-    private $api;
+    /** @var TokenVerifier */
+    private $verifier;
 
     /** @var int */
     private $tokenTtl;
 
-    public function __construct(CarbonApi $api, int $tokenTtl)
+    public function __construct(TokenVerifier $verifier, int $tokenTtl)
     {
-        $this->api = $api;
+        $this->verifier = $verifier;
         $this->tokenTtl = $tokenTtl;
     }
 
@@ -32,26 +30,28 @@ final class ReturnResolver
             return ReturnOutcome::UNKNOWN_ORDER;
         }
 
+        if (OrderMeta::needsReview($order)) {
+            return ReturnOutcome::REVIEW;
+        }
+
+        // Not asking verify is deliberate: Carbon returns a payment nobody verifies, so a second
+        // payment of a paid order, or one of a cancelled order, goes back to the payer.
         if ($order->is_paid() || !$order->needs_payment()) {
             return ReturnOutcome::ALREADY_DONE;
         }
 
-        if ($token === '' || !$this->isKnownToken($order, $token)) {
+        if (!OrderMeta::hasToken($order, $token)) {
             return ReturnOutcome::INVALID_TOKEN;
         }
 
         try {
-            $result = $this->api->verify(
-                $token,
-                (string) $order->get_order_number(),
-                Money::toRial((string) $order->get_currency(), $order->get_total())
-            );
+            $check = $this->verifier->check($order, $token);
         } catch (ApiException $e) {
             return $e->kind() === ApiException::KIND_TOKEN ? ReturnOutcome::INVALID_TOKEN : ReturnOutcome::API_ERROR;
         }
 
-        if ($result['is_paid']) {
-            return ReturnOutcome::PAID;
+        if ($check !== OrderMeta::CHECK_UNPAID) {
+            return $check === OrderMeta::CHECK_PAID ? ReturnOutcome::PAID : ReturnOutcome::REVIEW;
         }
 
         if ($status === 'success') {
@@ -64,16 +64,5 @@ final class ReturnResolver
         }
 
         return $status === 'failed' ? ReturnOutcome::CANCELLED : ReturnOutcome::UNVERIFIED;
-    }
-
-    private function isKnownToken(WC_Order $order, string $token): bool
-    {
-        foreach (OrderMeta::tokens($order) as $known) {
-            if (hash_equals($known, $token)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

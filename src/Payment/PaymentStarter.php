@@ -5,6 +5,7 @@ namespace Carbon\Pay\Payment;
 use Carbon\Pay\Api\ApiException;
 use Carbon\Pay\Api\CarbonApi;
 use Carbon\Pay\Order\OrderMeta;
+use Carbon\Pay\Support\Money;
 use WC_Order;
 
 /**
@@ -43,9 +44,10 @@ final class PaymentStarter
             return $reusable;
         }
 
-        $result = $this->api->createPayment($this->builder->build($order, $callbackUrl, $mobile, $nationalCode));
+        $payload = $this->builder->build($order, $callbackUrl, $mobile, $nationalCode);
+        $result = $this->api->createPayment($payload);
 
-        OrderMeta::rememberToken($order, $result['token'], $result['redirect_url'], $now);
+        OrderMeta::rememberToken($order, $result['token'], $result['redirect_url'], $payload['invoice_amount'], $now);
         $order->add_order_note(sprintf('خریدار به صفحه پرداخت کربن هدایت شد. شناسه پرداخت: %s', $result['token']));
         $order->save();
 
@@ -58,6 +60,12 @@ final class PaymentStarter
         $createdAt = (int) $order->get_meta(OrderMeta::TOKEN_CREATED_AT);
 
         if ($url === '' || $createdAt <= 0) {
+            return null;
+        }
+
+        // The order total changed since (or 1.0.0 created the token): the old link charges the wrong amount.
+        $due = Money::toRial((string) $order->get_currency(), $order->get_total());
+        if (OrderMeta::sentAmount($order, OrderMeta::token($order)) !== $due) {
             return null;
         }
 

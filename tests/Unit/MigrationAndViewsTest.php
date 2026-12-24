@@ -5,6 +5,7 @@ namespace Carbon\Pay\Tests\Unit;
 use Brain\Monkey\Functions;
 use Carbon\Pay\Currency\Currencies;
 use Carbon\Pay\Frontend\StatusView;
+use Carbon\Pay\Admin\OrderScreen;
 use Carbon\Pay\GatewayId;
 use Carbon\Pay\Migration\LegacyMigration;
 use Carbon\Pay\Order\OrderMeta;
@@ -83,21 +84,76 @@ final class MigrationAndViewsTest extends TestCase
         self::assertSame(1, $order->saves);
     }
 
+    public function testOrderMigrationCanBeRolledBack(): void
+    {
+        $order = new WC_Order(['status' => 'processing', 'payment_method' => GatewayId::LEGACY_ID, 'payment_method_title' => 'جی‌اس‌ام پی']);
+
+        LegacyMigration::migrateOrder($order);
+        self::assertSame(GatewayId::ID, $order->get_payment_method());
+        LegacyMigration::rollbackOrder($order);
+
+        self::assertSame(GatewayId::LEGACY_ID, $order->get_payment_method());
+        self::assertSame('جی‌اس‌ام پی', $order->payment_method_title);
+        self::assertArrayNotHasKey(LegacyMigration::PREVIOUS_TITLE, $order->meta);
+    }
+
+    /** F-04: activation or an update moves the settings, never the orders. */
+    public function testUpgradeDoesNotTouchOrders(): void
+    {
+        $this->options[Settings::LEGACY_OPTION] = ['enabled' => 'yes', 'merchant_code' => 'MRC-1'];
+        Functions\expect('wc_get_orders')->never();
+        Functions\expect('as_enqueue_async_action')->never();
+
+        $migration = new LegacyMigration();
+        $migration->maybeRun();
+
+        self::assertSame('MRC-1', $this->options[Settings::OPTION]['merchant_code']);
+        self::assertSame(0, $migration->runOrderBatch(), 'A batch queued by 1.0.0 does nothing.');
+    }
+
     public function testOrderBatchReschedulesUntilDone(): void
     {
         $full = array_map(static function ($i) {
             return new WC_Order(['id' => $i, 'payment_method' => GatewayId::LEGACY_ID]);
         }, range(1, LegacyMigration::BATCH_SIZE));
 
+        Functions\when('wc_get_order_statuses')->justReturn(['wc-processing' => 'x']);
         Functions\expect('wc_get_orders')->twice()->andReturn($full, [new WC_Order(['payment_method' => GatewayId::LEGACY_ID])]);
-        Functions\expect('as_enqueue_async_action')->once()->with(LegacyMigration::BATCH_HOOK, [], 'carbon-pay');
+        Functions\expect('as_enqueue_async_action')->twice()->with(LegacyMigration::BATCH_HOOK, [], 'carbon-pay');
 
+        LegacyMigration::start(LegacyMigration::MIGRATE);
         $migration = new LegacyMigration();
         self::assertSame(LegacyMigration::BATCH_SIZE, $migration->runOrderBatch());
-        self::assertArrayNotHasKey(LegacyMigration::ORDERS_DONE_OPTION, $this->options);
+        self::assertSame(LegacyMigration::MIGRATE, LegacyMigration::runningJob());
 
         self::assertSame(1, $migration->runOrderBatch());
-        self::assertSame('yes', $this->options[LegacyMigration::ORDERS_DONE_OPTION]);
+        self::assertSame('', LegacyMigration::runningJob());
+    }
+
+    /** F-03 */
+    public function testNationalCodeIsMasked(): void
+    {
+        self::assertSame('001•••••79', OrderScreen::maskNationalCode('0012345679'));
+        self::assertSame('•••', OrderScreen::maskNationalCode('123'));
+    }
+
+    public function testFullNationalCodeNeedsPermission(): void
+    {
+        $order = new WC_Order(['meta' => [OrderMeta::PAYER_NATIONAL_CODE => '0012345679']]);
+        Functions\stubs(['esc_html' => null, 'esc_url' => null]);
+        $render = static function () use ($order): string {
+            ob_start();
+            (new OrderScreen())->renderPayer($order);
+
+            return (string) ob_get_clean();
+        };
+
+        Functions\when('current_user_can')->justReturn(false);
+        self::assertStringNotContainsString('0012345679', $render());
+        self::assertStringContainsString('001•••••79', $render());
+
+        Functions\when('current_user_can')->justReturn(true);
+        self::assertStringContainsString('0012345679', $render());
     }
 
     public function testGatewayOwnsLegacyOrders(): void
@@ -126,8 +182,8 @@ final class MigrationAndViewsTest extends TestCase
 
         $api = StatusView::variant(ReturnOutcome::API_ERROR, 20);
         self::assertSame('warning', $api['tone']);
-        self::assertSame(['pay', 'recheck'], array_column($api['actions'], 'target'));
-        self::assertSame(['outline', 'primary'], array_column($api['actions'], 'style'), 'Re-check is primary, pay again is demoted.');
+        self::assertSame(['recheck'], array_column($api['actions'], 'target'), 'No pay-again while the first payment may have gone through.');
+        self::assertSame([], StatusView::variant(ReturnOutcome::REVIEW, 20)['actions']);
         self::assertSame('warning', $api['note']['tone']);
 
         $pending = StatusView::variant(ReturnOutcome::PENDING, 20);
@@ -143,7 +199,7 @@ final class MigrationAndViewsTest extends TestCase
         self::assertNull(StatusView::variant(ReturnOutcome::ALREADY_DONE, 20));
         self::assertNull(StatusView::variant('bogus', 20));
 
-        foreach ([ReturnOutcome::PAID, ReturnOutcome::PENDING, ReturnOutcome::API_ERROR, ReturnOutcome::CANCELLED, ReturnOutcome::EXPIRED, ReturnOutcome::UNVERIFIED, ReturnOutcome::INVALID_TOKEN] as $outcome) {
+        foreach ([ReturnOutcome::PAID, ReturnOutcome::PENDING, ReturnOutcome::API_ERROR, ReturnOutcome::CANCELLED, ReturnOutcome::EXPIRED, ReturnOutcome::UNVERIFIED, ReturnOutcome::INVALID_TOKEN, ReturnOutcome::REVIEW] as $outcome) {
             self::assertCount(5, StatusView::variant($outcome, 20)['journey'], $outcome);
         }
     }

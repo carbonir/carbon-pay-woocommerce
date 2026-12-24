@@ -3,6 +3,7 @@
 namespace Carbon\Pay\Gateway;
 
 use Carbon\Pay\Admin\ConnectionCheck;
+use Carbon\Pay\Admin\LegacyOrders;
 use Carbon\Pay\Admin\SettingsPage;
 use Carbon\Pay\Api\ApiException;
 use Carbon\Pay\Checkout\PayerDetails;
@@ -118,7 +119,7 @@ class Gateway extends WC_Payment_Gateway
             'check_url' => admin_url('admin-ajax.php'),
             'check_nonce' => wp_create_nonce(ConnectionCheck::ACTION),
             'last_check' => ConnectionCheck::lastResult(Settings::load()->merchantCode()),
-        ]);
+        ]) . LegacyOrders::render();
         echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template.
     }
 
@@ -136,7 +137,7 @@ class Gateway extends WC_Payment_Gateway
             $session->set(self::SESSION_ERRORS, null);
         }
 
-        $payer = $this->prefilledPayer();
+        $payer = self::prefilledPayer();
 
         $html = Template::render('checkout/fieldset', [
             'gateway_id' => $this->id,
@@ -148,9 +149,9 @@ class Gateway extends WC_Payment_Gateway
     }
 
     /**
-     * Classic checkout only. The Store API also calls this for block checkout, with $_POST set to the
-     * block's payment data, which never contains our fields: those live in the contact additional
-     * fields and are validated in process_payment() once they are saved on the order.
+     * Runs before process_payment(), which validates everything again against the saved order.
+     * Three forms end up here: classic checkout; block checkout, where the Store API sets $_POST to the
+     * block's payment data; and pay-for-order. Only the first one submits the billing names.
      */
     public function validate_fields()
     {
@@ -165,7 +166,8 @@ class Gateway extends WC_Payment_Gateway
             WC()->session->set(self::SESSION_PAYER, [$payer->mobile, $payer->nationalCode]);
         }
 
-        $errors = $payer->validate();
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the checkout nonce.
+        $errors = $payer->validate(isset($_POST['billing_first_name']) || isset($_POST['billing_last_name']));
         if ($errors) {
             $this->reportErrors($errors);
 
@@ -225,8 +227,8 @@ class Gateway extends WC_Payment_Gateway
     }
 
     /**
-     * Mobile / national code from, in order: the classic form, the block checkout fields saved on the
-     * order, the order meta of an earlier attempt, the customer's saved contact fields.
+     * Mobile / national code from the submitted form when it has them, otherwise from the order: an
+     * earlier attempt, or the contact fields 1.0.0 added to block checkout.
      */
     private function payerFromRequest(?WC_Order $order): PayerDetails
     {
@@ -234,36 +236,32 @@ class Gateway extends WC_Payment_Gateway
         $post = wp_unslash($_POST);
         // phpcs:enable
 
-        $customer = WC()->customer;
-
-        $mobile = PayerDetails::firstFilled([
-            $post[PayerDetails::FIELD_MOBILE] ?? null,
+        $mobile = $post[PayerDetails::FIELD_MOBILE] ?? PayerDetails::firstFilled([
             $order ? $order->get_meta('_wc_other/' . PayerDetails::BLOCK_MOBILE) : null,
             $order ? $order->get_meta(OrderMeta::PAYER_MOBILE) : null,
-            $customer ? $customer->get_meta('_wc_other/' . PayerDetails::BLOCK_MOBILE) : null,
         ]);
-        $nationalCode = PayerDetails::firstFilled([
-            $post[PayerDetails::FIELD_NATIONAL_CODE] ?? null,
+        $nationalCode = $post[PayerDetails::FIELD_NATIONAL_CODE] ?? PayerDetails::firstFilled([
             $order ? $order->get_meta('_wc_other/' . PayerDetails::BLOCK_NATIONAL_CODE) : null,
             $order ? $order->get_meta(OrderMeta::PAYER_NATIONAL_CODE) : null,
-            $customer ? $customer->get_meta('_wc_other/' . PayerDetails::BLOCK_NATIONAL_CODE) : null,
         ]);
 
         $firstName = $order ? $order->get_billing_first_name() : (string) ($post['billing_first_name'] ?? '');
         $lastName = $order ? $order->get_billing_last_name() : (string) ($post['billing_last_name'] ?? '');
 
         return new PayerDetails(
-            sanitize_text_field((string) $mobile),
-            sanitize_text_field((string) $nationalCode),
+            sanitize_text_field(is_scalar($mobile) ? (string) $mobile : ''),
+            sanitize_text_field(is_scalar($nationalCode) ? (string) $nationalCode : ''),
             sanitize_text_field((string) $firstName),
             sanitize_text_field((string) $lastName)
         );
     }
 
     /**
+     * Mobile and national code to start the form with, from this session or the customer's account.
+     *
      * @return array{0: string, 1: string}
      */
-    private function prefilledPayer(): array
+    public static function prefilledPayer(): array
     {
         $saved = WC()->session ? WC()->session->get(self::SESSION_PAYER) : null;
         if (is_array($saved) && count($saved) === 2) {

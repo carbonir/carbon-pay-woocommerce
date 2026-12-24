@@ -2,9 +2,9 @@
 Contributors: carbonir
 Tags: woocommerce, payment gateway, iran, bnpl, carbon
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,12 +16,13 @@ Carbon Pay connects your WooCommerce store to the Carbon payment gateway (CPG). 
 
 * Classic and block checkout
 * HPOS (High-Performance Order Storage) compatible
-* Automatic migration of settings and orders from the GSMPay plugin
+* Migration from the GSMPay plugin: settings automatically, orders when you choose to
+* Sales reports, and a background check that finds payments whose return to the store was lost
 * Persian (fa_IR) interface, designed for right-to-left stores
 
 = Requirements =
 
-* WooCommerce 8.9 or later (tested up to 11.2)
+* WooCommerce 8.9 or later (tested up to 11.4)
 * Store currency Iranian Rial (IRR), Toman (IRT), thousand Rial (IRHR) or thousand Toman (IRHT). The gateway hides itself for other currencies.
 * An active gateway in the Carbon merchant panel, with your server's IP address whitelisted
 
@@ -29,7 +30,7 @@ Carbon Pay connects your WooCommerce store to the Carbon payment gateway (CPG). 
 
 This plugin connects to the Carbon payment gateway API, operated by Carbon (https://carbon.ir), to create and verify payments. Without it the plugin cannot take payments.
 
-* **When:** when a customer places an order with Carbon Pay, when the customer returns from the Carbon payment page (or Carbon notifies your store), when the store re-checks a payment, when a shop manager presses «بررسی با کربن» in the Carbon report, and once an hour in the background for unpaid Carbon orders of the last three days (turn this off with the `carbon_pay_auto_reconcile` filter).
+* **When:** when a customer places an order with Carbon Pay, when the customer returns from the Carbon payment page (or Carbon notifies your store), when the store re-checks a payment, when a shop manager presses «بررسی با کربن» in the Carbon report, and every five minutes in the background for recent unpaid Carbon orders that reached the payment page (turn this off with the `carbon_pay_auto_reconcile` filter).
 * **Where:** `https://api.carbon.ir`. The customer is then redirected to Carbon's hosted payment page.
 * **What is sent:** your merchant code; the order number, date and total; the order's line items, fees and shipping (name, quantity, price, discount, tax); your store's return URL; and the customer's first name, last name, mobile number and national ID code, which Carbon requires to identify the payer. Verification requests send the payment token, the order number and the amount.
 
@@ -67,7 +68,7 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 
 = I used the GSMPay plugin. =
 
-Activate Carbon Pay, then deactivate GSMPay. Settings and orders are migrated automatically, and payments that were in progress still complete.
+Activate Carbon Pay, then deactivate GSMPay. Your settings are copied automatically, and payments that were in progress still complete. Old orders stay as they are. To move them to Carbon Pay, use the panel under the gateway settings; it shows how many orders will change and lets you undo it.
 
 == Credits ==
 
@@ -85,6 +86,18 @@ Activate Carbon Pay, then deactivate GSMPay. Settings and orders are migrated au
 
 == Changelog ==
 
+= 1.1.0 =
+* Important for stores priced in thousand Rial (IRHR) or thousand Toman (IRHT): 1.0.0 sent a tenth of the price to Carbon. The full amount is sent now. Payments started with the old amount are put on hold for you to review.
+* Security: a return link without the order key no longer opens the private order page.
+* Fixed: item amounts now add up exactly to the order total, including discounts that do not divide evenly and negative fees.
+* Fixed: customers can pay from the emailed "pay for order" link.
+* Fixed: in block checkout, the mobile and national code fields appear only when Carbon is selected.
+* Fixed: a paid order no longer stays unpaid when the return to the store is lost. Unpaid orders are checked every five minutes, and Carbon is told to retry when the result is not final.
+* Fixed: a payment whose amount no longer matches the order is put on hold instead of completing it.
+* New: Carbon report with sales, payment outcomes, API health, CSV export and a list of orders to check.
+* New: the national code is masked on the order screen. Shop managers can reveal it.
+* Changed: GSMPay orders are migrated only when you ask, and the migration can be undone.
+
 = 1.0.0 =
 * First public release.
 * Pay with Carbon purchasing power: cash, gold and silver holdings, credit and instalments.
@@ -94,6 +107,9 @@ Activate Carbon Pay, then deactivate GSMPay. Settings and orders are migrated au
 * Automatic migration of settings and orders from the GSMPay plugin.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Security and payment fixes; update soon. If your store currency is thousand Rial or thousand Toman, stop taking Carbon payments until you have updated.
 
 = 1.0.0 =
 First public release. If you use the GSMPay plugin, activate Carbon Pay and then deactivate GSMPay.

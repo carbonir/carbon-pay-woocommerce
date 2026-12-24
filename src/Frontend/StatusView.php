@@ -32,6 +32,7 @@ final class StatusView
     public function register(): void
     {
         add_action('woocommerce_thankyou_' . GatewayId::ID, [$this, 'renderThankYou'], 5);
+        add_action('woocommerce_thankyou_' . GatewayId::LEGACY_ID, [$this, 'renderThankYou'], 5);
         add_action('woocommerce_view_order', [$this, 'renderViewOrder'], 5);
     }
 
@@ -45,7 +46,7 @@ final class StatusView
             return;
         }
 
-        $outcome = $order->is_paid() ? ReturnOutcome::PAID : $this->outcomeFromQuery();
+        $outcome = $order->is_paid() ? ReturnOutcome::PAID : $this->outcomeOf($order);
         if ($outcome !== null) {
             echo $this->render($order, $outcome); // phpcs:ignore WordPress.Security.EscapeOutput
         }
@@ -61,7 +62,7 @@ final class StatusView
             return;
         }
 
-        $outcome = $this->outcomeFromQuery();
+        $outcome = $this->outcomeOf($order);
         if ($outcome !== null) {
             echo $this->render($order, $outcome); // phpcs:ignore WordPress.Security.EscapeOutput
         }
@@ -82,7 +83,8 @@ final class StatusView
         ], Plugin::callbackUrl($order));
         $urls = [
             // The receipt step starts a fresh Carbon payment; the pay form lets the payer pick another method.
-            'pay' => $order->get_checkout_payment_url(true),
+            // GSMPay orders have no receipt step here (see Handoff), so they start from the form.
+            'pay' => $order->get_checkout_payment_url($order->get_payment_method() === GatewayId::ID),
             'other' => $order->get_checkout_payment_url(),
             'recheck' => $recheck,
             'app' => self::APP_URL,
@@ -93,7 +95,8 @@ final class StatusView
             $actions[] = $action + ['url' => $urls[$action['target']]];
         }
 
-        if ($outcome === ReturnOutcome::PENDING || $outcome === ReturnOutcome::PAID) {
+        $refresh = ReturnOutcome::isTemporary($outcome);
+        if ($refresh || $outcome === ReturnOutcome::PAID) {
             wp_enqueue_script('carbon-pay-order-status');
         }
 
@@ -110,7 +113,7 @@ final class StatusView
             'unit' => html_entity_decode(get_woocommerce_currency_symbol($order->get_currency()), ENT_QUOTES, 'UTF-8'),
             'paid_badge' => $outcome === ReturnOutcome::PAID,
             'actions' => $actions,
-            'refresh_url' => $outcome === ReturnOutcome::PENDING ? $recheck : '',
+            'refresh_url' => $refresh ? $recheck : '',
             'refresh_seconds' => self::REFRESH_SECONDS,
         ]);
     }
@@ -155,18 +158,27 @@ final class StatusView
                     ],
                 ];
             case ReturnOutcome::API_ERROR:
-                // Never invite a double charge: re-checking is the primary action, paying again is demoted.
+                // Never invite a double charge: only re-checking, which the page also does by itself.
                 return [
                     'tone' => 'warning',
                     'icon' => 'ph ph-cloud-slash',
                     'title' => 'وضعیت پرداخت هنوز مشخص نیست',
                     'text' => 'ارتباط با کربن برقرار نشد و هنوز نمی‌دانیم پرداخت انجام شده یا نه.',
                     'journey' => ['done', 'solid', 'warning', 'dashed', 'todo'],
-                    'note' => ['tone' => 'warning', 'text' => 'اگر پرداخت کرده‌اید، دوباره پرداخت نکنید؛ سفارش به‌طور خودکار تایید می‌شود.'],
+                    'note' => ['tone' => 'warning', 'text' => 'دوباره پرداخت نکنید؛ اگر پرداخت کرده‌اید، سفارش به‌طور خودکار تایید می‌شود.'],
                     'actions' => [
-                        ['label' => 'پرداخت دوباره', 'style' => 'outline', 'icon' => '', 'target' => 'pay'],
                         ['label' => 'بررسی دوباره', 'style' => 'primary', 'icon' => 'ph-arrows-clockwise', 'target' => 'recheck'],
                     ],
+                ];
+            case ReturnOutcome::REVIEW:
+                return [
+                    'tone' => 'warning',
+                    'icon' => 'ph ph-clock',
+                    'title' => 'پرداخت شما در حال بررسی است',
+                    'text' => 'مبلغ پرداخت‌شده در کربن با مبلغ سفارش یکی نیست. فروشگاه سفارش را بررسی می‌کند.',
+                    'journey' => ['done', 'solid', 'done', 'dashed', 'warning'],
+                    'note' => ['tone' => 'safe', 'text' => 'پرداخت شما ثبت شده است؛ لازم نیست دوباره پرداخت کنید.'],
+                    'actions' => [],
                 ];
             case ReturnOutcome::CANCELLED:
                 return [
@@ -215,12 +227,17 @@ final class StatusView
         }
     }
 
+    private function outcomeOf(WC_Order $order): ?string
+    {
+        return OrderMeta::needsReview($order) ? ReturnOutcome::REVIEW : $this->outcomeFromQuery();
+    }
+
     private function outcomeFromQuery(): ?string
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
         $outcome = isset($_GET[ReturnHandler::RESULT_ARG]) ? sanitize_key(wp_unslash($_GET[ReturnHandler::RESULT_ARG])) : '';
 
-        return self::variant($outcome, 0) !== null && $outcome !== ReturnOutcome::PAID ? $outcome : null;
+        return self::variant($outcome, 0) !== null && !in_array($outcome, [ReturnOutcome::PAID, ReturnOutcome::REVIEW], true) ? $outcome : null;
     }
 
     private function statusFromQuery(string $outcome): string

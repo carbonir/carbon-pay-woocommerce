@@ -5,6 +5,7 @@ namespace Carbon\Pay;
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 use Carbon\Pay\Admin\ConnectionCheck;
 use Carbon\Pay\Admin\DashboardWidget;
+use Carbon\Pay\Admin\LegacyOrders;
 use Carbon\Pay\Admin\ReportsPage;
 use Carbon\Pay\Admin\OrderScreen;
 use Carbon\Pay\Admin\SettingsPage;
@@ -13,7 +14,6 @@ use Carbon\Pay\Api\CarbonApi;
 use Carbon\Pay\Api\HttpClient;
 use Carbon\Pay\Api\WpHttpClient;
 use Carbon\Pay\Blocks\BlocksSupport;
-use Carbon\Pay\Blocks\CheckoutFields;
 use Carbon\Pay\Currency\Currencies;
 use Carbon\Pay\Frontend\Handoff;
 use Carbon\Pay\Frontend\StatusView;
@@ -26,6 +26,7 @@ use Carbon\Pay\Payment\Reconciler;
 use Carbon\Pay\Payment\ReturnHandler;
 use Carbon\Pay\Payment\ReturnResolver;
 use Carbon\Pay\Payment\ReturnResponse;
+use Carbon\Pay\Payment\TokenVerifier;
 use Carbon\Pay\Report\ApiHealth;
 use Carbon\Pay\Report\Reports;
 use WC_Order;
@@ -99,7 +100,6 @@ final class Plugin
         add_action('woocommerce_blocks_payment_method_type_registration', static function ($registry) {
             $registry->register(new BlocksSupport());
         });
-        add_action('woocommerce_init', [new CheckoutFields(), 'register']);
 
         add_action('woocommerce_api_' . strtolower(GatewayId::ID), [$this, 'handleReturn']);
         if (!class_exists('WC_GSMPay')) {
@@ -112,6 +112,7 @@ final class Plugin
         (new StatusView($this->tokenTtl()))->register();
         (new SettingsPage())->register();
         (new ConnectionCheck())->register();
+        (new LegacyOrders())->register();
         (new OrderScreen())->register();
 
         $reports = new Reports();
@@ -178,14 +179,19 @@ final class Plugin
     {
         $api = $this->api();
 
-        return $api ? new Reconciler($api, new ReturnHandler(new ReturnResolver($api, $this->tokenTtl()))) : null;
+        if ($api === null) {
+            return null;
+        }
+        $verifier = new TokenVerifier($api);
+
+        return new Reconciler($verifier, new ReturnHandler(new ReturnResolver($verifier, $this->tokenTtl())));
     }
 
     public function handleReturn(): void
     {
         $settings = Settings::load();
         $api = $this->apiFor($settings->merchantCode());
-        $handler = new ReturnHandler(new ReturnResolver($api, $this->tokenTtl()));
+        $handler = new ReturnHandler(new ReturnResolver(new TokenVerifier($api), $this->tokenTtl()));
 
         $accept = isset($_SERVER['HTTP_ACCEPT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_ACCEPT'])) : '';
 

@@ -7,9 +7,14 @@ const blocks = require('../../assets/js/checkout-blocks.js');
 
 function fakeWindow(settings) {
     const registered = [];
+    const effects = [];
     const win = {
         wp: {
-            element: { createElement: (type, props, ...children) => ({ type, props: props || {}, children }) },
+            element: {
+                createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+                useState: (initial) => [initial, () => {}],
+                useEffect: (effect) => effects.push(effect),
+            },
             htmlEntities: { decodeEntities: (s) => s.replace(/&amp;/g, '&') },
         },
         wc: {
@@ -17,7 +22,7 @@ function fakeWindow(settings) {
             wcBlocksRegistry: { registerPaymentMethod: (config) => registered.push(config) },
         },
     };
-    return { win, registered };
+    return { win, registered, effects };
 }
 
 function render(node) {
@@ -78,4 +83,40 @@ test('falls back to defaults when PHP sends nothing', () => {
     assert.deepEqual(method.supports.features, ['products']);
     assert.equal(method.placeOrderButtonLabel, 'پرداخت با کربن');
     assert.equal(method.ariaLabel, 'کربن — پرداخت با قدرت خرید');
+});
+
+const TYPES = { SUCCESS: 'success', ERROR: 'error' };
+
+test('mobile and national code live inside the payment option (B-03)', () => {
+    const { win } = fakeWindow({ mobile: '09121234567', national_code: '0012345679' });
+    const inputs = render(blocks.buildPaymentMethod(win).content).filter((n) => n.type === 'input');
+
+    assert.deepEqual(inputs.map((n) => [n.props.id, n.props.value]), [['carbon_mobile', '09121234567'], ['carbon_national_code', '0012345679']]);
+});
+
+test('payment setup sends normalised values under the classic field names', () => {
+    const { win, effects } = fakeWindow({ mobile: '۰۹۱۲ ۱۲۳-۴۵۶۷', national_code: '٠٠١٢٣٤٥٦٧٩' });
+    const content = blocks.buildPaymentMethod(win).content;
+    let listener;
+    const unsubscribe = () => {};
+    content.type({ eventRegistration: { onPaymentSetup: (fn) => { listener = fn; return unsubscribe; } }, emitResponse: { responseTypes: TYPES } });
+
+    assert.equal(effects[0](), unsubscribe, 'The listener goes away when another method is chosen.');
+    assert.deepEqual(listener(), {
+        type: 'success',
+        meta: { paymentMethodData: { carbon_mobile: '09121234567', carbon_national_code: '0012345679' } },
+    });
+});
+
+test('payment setup refuses missing or wrong values', () => {
+    const missing = blocks.paymentSetup({}, TYPES);
+    assert.equal(missing.type, 'error');
+    assert.match(missing.message, /شماره موبایل یک گزینه الزامی است/);
+    assert.match(missing.message, /کد ملی یک گزینه الزامی است/);
+
+    assert.deepEqual(blocks.validate({ carbon_mobile: '0912', carbon_national_code: '0012345678' }), {
+        carbon_mobile: 'شماره موبایل خود را صحیح وارد کنید.',
+        carbon_national_code: 'کد ملی خود را صحیح وارد کنید.',
+    });
+    assert.ok(blocks.validate({ carbon_mobile: '09121234567', carbon_national_code: '1111111111' }).carbon_national_code);
 });

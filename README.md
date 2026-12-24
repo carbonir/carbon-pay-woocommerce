@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-F2541B">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.1.0-F2541B">
   <img alt="WordPress" src="https://img.shields.io/badge/WordPress-6.4%2B-21759B?logo=wordpress&logoColor=white">
   <img alt="WooCommerce" src="https://img.shields.io/badge/WooCommerce-8.9%2B-96588A?logo=woocommerce&logoColor=white">
   <img alt="PHP" src="https://img.shields.io/badge/PHP-7.4%20%E2%80%93%208.5-777BB4?logo=php&logoColor=white">
@@ -98,8 +98,8 @@ The plugin is built for Iranian stores. It has a Persian, right-to-left interfac
 
 | | |
 |---|---|
-| WordPress | 6.4 or later, tested up to 7.1 |
-| WooCommerce | 8.9 or later, tested up to 11.2 |
+| WordPress | 6.4 or later, tested up to 7.2 |
+| WooCommerce | 8.9 or later, tested up to 11.4 |
 | PHP | 7.4 – 8.5 |
 | Store currency | IRR, IRT, IRHR or IRHT. The gateway hides itself for any other currency. |
 | Carbon | An active gateway (merchant code) in the [Carbon merchant panel](https://carbon.ir), with your server's IP whitelisted |
@@ -114,7 +114,7 @@ The plugin is built for Iranian stores. It has a Persian, right-to-left interfac
 
 Errors that customers should not see (merchant code, IP whitelist, server errors) are logged under **WooCommerce › Status › Logs**, source `carbon-pay`.
 
-> **Upgrading from GSMPay?** Activate Carbon Pay first, then deactivate `gsmpay-woocommerce`. Settings and orders move over automatically. See [docs/migration.md](docs/migration.md).
+> **Upgrading from GSMPay?** Activate Carbon Pay first, then deactivate `gsmpay-woocommerce`. Settings move over automatically; orders move only when you ask, and that can be undone. See [docs/migration.md](docs/migration.md).
 
 ## FAQ
 
@@ -166,6 +166,7 @@ add_filter('carbon_pay_api_base', fn () => 'https://stage-api.carbon.ir');
 |---|---|---|
 | `carbon_pay_api_base` | `https://api.carbon.ir` | Carbon API base URL |
 | `carbon_pay_token_ttl` | `1200` | Payment token lifetime in seconds |
+| `carbon_pay_identity_capability` | `manage_woocommerce` | Who may reveal a payer's full national code on the order screen |
 | `carbon_pay_http_client` | `WpHttpClient` | Inject your own `Api\HttpClient` |
 | `carbon_pay_settings_links` | carbon.ir | Merchant-panel and docs links in the settings header |
 | `carbon_pay_form_fields` | enabled, merchant code | Gateway settings fields |

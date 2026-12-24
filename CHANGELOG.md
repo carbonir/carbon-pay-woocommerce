@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+Fixes the issues of a merchant's review of 1.0.0.
+
+### Fixed
+- **IRHR / IRHT stores were charged a tenth of the price.** The factors are ×1,000 and ×10,000 Rial. A payment started by 1.0.0 with the old amount puts the order on hold instead of completing it.
+- **Private order page.** A return without the order key was redirected to the order-received URL, key included. It now goes to the shop page; the payment is still verified. (security)
+- Items add up to `invoice_amount` exactly: totals that do not divide by the quantity are split into rows, negative fees become discounts, any other difference gets its own row.
+- Paying from the order-pay link failed because billing names were expected in the form. They are read from the order.
+- Block checkout: mobile and national code are inside the Carbon option, not in the contact section of every order.
+- Verify is asked with the amount the token was created with, and its answer must match the token and amount. A paid amount that differs from the order total goes on hold for review. A changed total no longer reuses the old payment.
+- Server callbacks get 503 while there is no final result, and 404 for an unknown order, instead of always 200.
+- A lock per order keeps the browser return, the server callback and the background check from completing an order twice.
+- The «وضعیت نامشخص» card no longer offers to pay again.
+
+### Changed
+- GSMPay orders are migrated only on request, with a count beforehand and a rollback.
+- The payer's national code is masked on the order screen; `carbon_pay_identity_capability` decides who can reveal it.
+- The order screen shows the amount sent to Carbon and the last check.
 
 ### Reports («گزارش کربن», WooCommerce › گزارش کربن)
 - KPI tiles for 7 / 30 / 90 days or 12 months, each compared with the period before: Carbon revenue, paid orders, payment success rate, average order, Carbon's share of store revenue and median time to pay.
@@ -10,8 +28,9 @@
 - WordPress dashboard widget «کربن در ۷ روز گذشته» with a sales sparkline.
 
 ### Reconciliation
+- Orders to check are listed with the time and result of the last check.
 - «بررسی با کربن» on unpaid orders that reached Carbon (one by one or all at once): asks Carbon's verify API about every token the order has and completes the order when Carbon reports it paid, so a lost callback or webhook no longer leaves a paid order unpaid. A "not paid" answer changes nothing.
-- Hourly WP-Cron job does the same for Carbon orders of the last three days (`carbon_pay_auto_reconcile` filter to turn it off). Cleared on deactivation.
+- A WP-Cron job does the same every five minutes for recent Carbon orders (`carbon_pay_auto_reconcile` filter to turn it off). Cleared on deactivation.
 
 ## 1.0.0
 

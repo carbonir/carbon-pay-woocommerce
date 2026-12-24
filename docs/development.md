@@ -27,7 +27,7 @@ Run each on both checkouts (`shop.sh checkout classic` / `blocks`), logged in as
 | Pay a normal order | Hand-off card with a 3-second countdown → Carbon page → thank-you page with the paid card (Carbon reference + copy); order **processing**, transaction id = Carbon token, «پرداخت کربن» metabox shows paid amount |
 | Cancel on the Carbon page | Neutral «پرداخت را در کربن لغو کردید» card with «پرداخت دوباره با کربن» and «روش پرداخت دیگر», no WooCommerce notice; order **failed** (not cancelled) |
 | Verify pending (fake: «تایید با تاخیر») | Spinner card, «بررسی بعدی تا N ثانیه» counts down, the page re-checks every 10 s and turns paid |
-| Verify fails (fake: «قطعی ارتباط») | Amber «وضعیت پرداخت هنوز مشخص نیست» card; «بررسی دوباره» is the primary action, «پرداخت دوباره» is demoted |
+| Verify fails (fake: «قطعی ارتباط») | Amber «وضعیت پرداخت هنوز مشخص نیست» card; «بررسی دوباره» is the only action, because paying again could charge the payer twice |
 | Return with a foreign token (fake: «توکن نامعتبر») | Red «این پرداخت قابل شناسایی نبود» card, order untouched |
 | Pay again after a failure | New token, order completes |
 | Reload the handoff page | Same token reused, no second payment created |
@@ -38,7 +38,9 @@ Run each on both checkouts (`shop.sh checkout classic` / `blocks`), logged in as
 | Leave the Carbon page open > 20 min (fake: «منقضی شدن لینک») | Neutral «مهلت پرداخت تمام شد» card mentioning 20 minutes |
 | Refund an order (order edit → «بازپرداخت») | Only «بازپرداخت دستی» is offered; nothing is sent to Carbon |
 | Webhook (tunnel only) | Close the tab after paying at the bank; order still becomes processing |
-| Store currency IRR / IRHT (wp-admin › تنظیمات) | Amount sent to Carbon in Rial; check the open question in [architecture.md](architecture.md#known-limitations) first |
+| Store currency IRR / IRHT (wp-admin › تنظیمات) | Amount sent to Carbon in Rial: 5,000 «هزار تومان» = 50,000,000 |
+| Order created in wp-admin, paid from its «پرداخت سفارش» link | Mobile and national code asked, names read from the order, hand-off card |
+| Block checkout, another method selected | No mobile or national code field anywhere on the page |
 
 ### Migration from GSMPay
 
@@ -72,7 +74,7 @@ tests/integration/run.sh            # WC_ZIP=/path/woocommerce.zip if wordpress.
 KEEP=1 tests/integration/run.sh     # leave it running on http://localhost:8099 (admin / admin)
 ```
 
-CI (`.gitlab-ci.yml`) runs PHP lint + PHPUnit on PHP 7.4, 8.3 and 8.5, and the JS tests on Node 24.
+CI (`.gitlab-ci.yml`) runs PHP lint + PHPUnit on PHP 7.4, 8.3, 8.4 and 8.5, and the JS tests on Node 24.
 
 ## Templates and assets
 

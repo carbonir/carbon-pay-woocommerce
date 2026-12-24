@@ -4,7 +4,9 @@ namespace Carbon\Pay\Admin;
 
 use Carbon\Pay\GatewayId;
 use Carbon\Pay\Order\OrderMeta;
+use Carbon\Pay\Payment\TokenVerifier;
 use Carbon\Pay\Plugin;
+use Carbon\Pay\Report\CarbonReport;
 use Carbon\Pay\Settings;
 use Carbon\Pay\Support\Format;
 use Carbon\Pay\Support\Money;
@@ -36,7 +38,11 @@ final class OrderScreen
 
         $nationalCode = (string) $order->get_meta(OrderMeta::PAYER_NATIONAL_CODE);
         if ($nationalCode !== '') {
-            printf('<p><strong>%s</strong> <span dir="ltr">%s</span></p>', 'کد ملی خریدار:', esc_html($nationalCode));
+            printf('<p><strong>%s</strong> <span dir="ltr">%s</span></p>', 'کد ملی خریدار:', esc_html(self::maskNationalCode($nationalCode)));
+            // The full code reaches the page only for users who may see it, and stays folded until asked for.
+            if (current_user_can(self::identityCapability())) {
+                printf('<details><summary>%s</summary><span dir="ltr">%s</span></details>', 'نمایش کد ملی کامل', esc_html($nationalCode));
+            }
         }
 
         $mobile = (string) $order->get_meta(OrderMeta::PAYER_MOBILE);
@@ -48,6 +54,19 @@ final class OrderScreen
                 esc_html($mobile)
             );
         }
+    }
+
+    /**
+     * First three (the issuing city) and last two digits: enough to compare with an ID card.
+     */
+    public static function maskNationalCode(string $code): string
+    {
+        return strlen($code) > 5 ? substr($code, 0, 3) . str_repeat('•', strlen($code) - 5) . substr($code, -2) : str_repeat('•', strlen($code));
+    }
+
+    private static function identityCapability(): string
+    {
+        return (string) apply_filters('carbon_pay_identity_capability', 'manage_woocommerce');
     }
 
     /**
@@ -78,11 +97,14 @@ final class OrderScreen
 
         $verifiedAt = (int) $order->get_meta(OrderMeta::VERIFIED_AT);
         $token = OrderMeta::token($order);
+        $check = OrderMeta::lastCheck($order);
+        $amount = $token !== '' ? TokenVerifier::sentAmount($order, $token) : Money::toRial((string) $order->get_currency(), $order->get_total());
 
         $html = Template::render('admin/order-metabox', [
             'status' => self::paymentStatus($order),
-            'amount_rial' => Format::number(Money::toRial((string) $order->get_currency(), $order->get_total())),
+            'amount_rial' => Format::number($amount),
             'verified_at' => $verifiedAt > 0 ? Format::persianDigits(wp_date('j F Y، H:i', $verifiedAt)) : '',
+            'last_check' => $check ? CarbonReport::checkLabel($check['result']) . ' · ' . Format::persianDigits(wp_date('j F Y، H:i', $check['at'])) : '',
             'token' => $token,
             'token_short' => Format::shortToken($token),
             'missing_merchant' => Settings::load()->merchantCode() === '',
@@ -95,6 +117,10 @@ final class OrderScreen
     {
         if ($order->get_meta(OrderMeta::STATUS) === OrderMeta::STATUS_REFUND || $order->has_status('refunded')) {
             return 'refund';
+        }
+
+        if (OrderMeta::needsReview($order)) {
+            return 'review';
         }
 
         return $order->is_paid() || $order->get_date_paid() ? 'paid' : 'pending';

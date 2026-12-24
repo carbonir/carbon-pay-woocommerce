@@ -97,8 +97,17 @@ final class SupportTest extends TestCase
     {
         self::assertSame(213960000, Money::toRial('IRT', 21396000));
         self::assertSame(1000, Money::toRial('IRR', 1000));
-        self::assertSame(1500, Money::toRial('IRHR', 15));
-        self::assertSame(2000, Money::toRial('irht', '2'));
+        self::assertSame(15000, Money::toRial('IRHR', 15), 'هزار ریال');
+        self::assertSame(20000, Money::toRial('irht', '2'), 'هزار تومان');
+        self::assertSame(2.0, Money::fromRial('IRHT', 20000));
+    }
+
+    public function testAmountsSentBy10(): void
+    {
+        self::assertSame(1500, Money::toRialAs10('IRHR', 15));
+        self::assertSame(2000, Money::toRialAs10('irht', '2'));
+        self::assertSame(20, Money::toRialAs10('IRT', 2));
+        self::assertSame(2, Money::toRialAs10('IRR', 2));
     }
 
     public function testMoneyRoundsInsteadOfTruncating(): void

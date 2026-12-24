@@ -40,6 +40,10 @@ final class ReportRow
     public $attempts;
     /** @var string Latest Carbon token. */
     public $token;
+    /** @var int When Carbon was last asked about the order, 0 if never. */
+    public $checkedAt;
+    /** @var string OrderMeta::CHECK_*, or ''. */
+    public $checkResult;
 
     public function __construct(array $props)
     {
@@ -54,12 +58,15 @@ final class ReportRow
         $this->verifiedAt = (int) ($props['verifiedAt'] ?? 0);
         $this->attempts = (int) ($props['attempts'] ?? 0);
         $this->token = (string) ($props['token'] ?? '');
+        $this->checkedAt = (int) ($props['checkedAt'] ?? 0);
+        $this->checkResult = (string) ($props['checkResult'] ?? '');
     }
 
     public static function fromOrder(WC_Order $order): self
     {
         $carbon = GatewayId::owns($order);
         $tokens = $carbon ? OrderMeta::tokens($order) : [];
+        $check = $carbon ? OrderMeta::lastCheck($order) : null;
 
         return new self([
             'id' => $order->get_id(),
@@ -73,6 +80,8 @@ final class ReportRow
             'verifiedAt' => $carbon ? (int) $order->get_meta(OrderMeta::VERIFIED_AT) : 0,
             'attempts' => count($tokens),
             'token' => $carbon ? OrderMeta::token($order) : '',
+            'checkedAt' => $check['at'] ?? 0,
+            'checkResult' => $check['result'] ?? '',
         ]);
     }
 
@@ -125,6 +134,14 @@ final class ReportRow
     public function needsAttention(): bool
     {
         return $this->carbon && $this->attempts > 0 && in_array($this->state, [self::PENDING, self::FAILED], true);
+    }
+
+    /**
+     * Paid at Carbon, but not what the order costs: on hold until a person decides (OrderMeta::needsReview()).
+     */
+    public function needsReview(): bool
+    {
+        return $this->status === 'on-hold' && $this->checkResult === OrderMeta::CHECK_REVIEW;
     }
 
     /**

@@ -30,6 +30,7 @@ $carbon_pay_badges = [
     'paid' => ['success', 'ph-check-circle'],
     'pending' => ['warning', 'ph-clock'],
     'failed' => ['error', 'ph-warning-circle'],
+    'review' => ['error', 'ph-warning-circle'],
     'cancelled' => ['neutral', 'ph-warning-circle'],
     'refunded' => ['brand', 'ph-arrow-u-up-left'],
 ];
@@ -123,7 +124,7 @@ $carbon_pay_connection = $health['connection'];
         <div class="cp-card__head">
             <div>
                 <h2 class="cp-card__title">نیازمند بررسی</h2>
-                <p class="cp-card__sub">سفارش‌هایی که به کربن رفتند ولی پرداخت‌شده ثبت نشدند. اگر بازگشت از کربن به فروشگاه نرسیده باشد، «بررسی با کربن» پرداخت را پیدا و سفارش را تکمیل می‌کند. افزونه سفارش‌های سه روز اخیر را هر ساعت خودکار بررسی می‌کند.</p>
+                <p class="cp-card__sub">سفارش‌هایی که به کربن رفتند ولی پرداخت‌شده ثبت نشدند. اگر بازگشت از کربن به فروشگاه نرسیده باشد، «بررسی با کربن» پرداخت را پیدا و سفارش را تکمیل می‌کند. «مغایرت مبلغ» یعنی پرداخت انجام شده ولی مبلغ آن با سفارش یکی نیست؛ سفارش را باز کنید و تصمیم بگیرید. افزونه سفارش‌های تازه را هر ۵ دقیقه خودکار بررسی می‌کند.</p>
             </div>
             <?php if ($can_reconcile && $attention !== [] && !$missing_merchant) : ?>
                 <button type="button" class="cp-btn cp-btn--secondary cp-btn--sm" data-cp-reconcile-all><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>بررسی همه</button>
@@ -134,7 +135,7 @@ $carbon_pay_connection = $health['connection'];
         <?php else : ?>
             <div class="cp-table-wrap">
                 <table class="cp-table">
-                    <thead><tr><th>سفارش</th><th>تاریخ</th><th>مبلغ (<?php echo esc_html($unit); ?>)</th><th>تلاش</th><th>وضعیت</th><th><span class="cp-visually-hidden">بررسی</span></th></tr></thead>
+                    <thead><tr><th>سفارش</th><th>تاریخ</th><th>مبلغ (<?php echo esc_html($unit); ?>)</th><th>تلاش</th><th>آخرین استعلام</th><th>وضعیت</th><th><span class="cp-visually-hidden">بررسی</span></th></tr></thead>
                     <tbody>
                     <?php foreach ($attention as $carbon_pay_row) : ?>
                         <tr data-cp-order="<?php echo esc_attr((string) $carbon_pay_row['id']); ?>">
@@ -142,9 +143,10 @@ $carbon_pay_connection = $health['connection'];
                             <td><?php echo esc_html($carbon_pay_row['created']); ?></td>
                             <td class="cp-num"><?php echo esc_html($carbon_pay_row['total']); ?></td>
                             <td><?php echo esc_html($carbon_pay_row['attempts']); ?></td>
+                            <td><?php echo esc_html($carbon_pay_row['checked']); ?></td>
                             <td data-cp-state><?php $carbon_pay_badge($carbon_pay_row); ?></td>
                             <td class="cp-table__action">
-                                <?php if ($can_reconcile && !$missing_merchant) : ?>
+                                <?php if ($can_reconcile && !$missing_merchant && $carbon_pay_row['state'] !== 'review') : ?>
                                     <button type="button" class="cp-btn cp-btn--ghost cp-btn--sm" data-cp-reconcile><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>بررسی با کربن</button>
                                 <?php endif; ?>
                                 <span class="cp-table__result" aria-live="polite"></span>

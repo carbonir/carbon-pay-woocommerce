@@ -38,6 +38,8 @@ abstract class TestCase extends BaseTestCase
                 return $url . (strpos($url, '?') === false ? '?' : '&') . http_build_query($args);
             },
             'wc_get_checkout_url' => 'https://shop.test/checkout/',
+            'wc_get_page_permalink' => 'https://shop.test/shop/',
+            'clean_post_cache' => null,
             'get_current_user_id' => 0,
             'get_option' => function ($name, $default = false) {
                 return array_key_exists($name, $this->options) ? $this->options[$name] : $default;

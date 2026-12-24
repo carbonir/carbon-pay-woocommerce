@@ -13,11 +13,11 @@ use Carbon\Pay\Support\Validation;
  */
 final class PayerDetails
 {
-    /** Classic checkout inputs (payment_fields()). */
+    /** Classic checkout inputs (payment_fields()) and block checkout payment data (checkout-blocks.js). */
     public const FIELD_MOBILE = 'carbon_mobile';
     public const FIELD_NATIONAL_CODE = 'carbon_national_code';
 
-    /** Block checkout additional fields (location: contact). */
+    /** Contact fields 1.0.0 added to block checkout. No longer registered; read from older orders and accounts. */
     public const BLOCK_MOBILE = 'carbon/mobile';
     public const BLOCK_NATIONAL_CODE = 'carbon/national_code';
 

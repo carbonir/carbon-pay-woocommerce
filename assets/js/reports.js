@@ -454,7 +454,7 @@
 
     // ---------- «بررسی با کربن» ----------
 
-    var RESULT_CLASS = { paid: 'is-paid', error: 'is-error' };
+    var RESULT_CLASS = { paid: 'is-paid', error: 'is-error', review: 'is-error' };
 
     function reconcile(win, report, rows, buttons) {
         var ids = rows.map(function (row) { return row.getAttribute('data-cp-order'); });

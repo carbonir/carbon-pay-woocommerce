@@ -2,6 +2,8 @@
 
 namespace Carbon\Pay\Report;
 
+use Carbon\Pay\Order\OrderMeta;
+
 /**
  * Turns order rows into the numbers on the «گزارش کربن» page. Pure: no WordPress, no clock.
  *
@@ -27,6 +29,18 @@ final class CarbonReport
         ReportRow::CANCELLED => 'لغو شد',
         ReportRow::REFUNDED => 'بازپرداخت شد',
     ];
+
+    private const CHECK_LABELS = [
+        OrderMeta::CHECK_PAID => 'پرداخت تایید شد',
+        OrderMeta::CHECK_UNPAID => 'پرداختی ثبت نشده',
+        OrderMeta::CHECK_REVIEW => 'مغایرت مبلغ',
+        OrderMeta::CHECK_ERROR => 'پاسخی دریافت نشد',
+    ];
+
+    public static function checkLabel(string $result): string
+    {
+        return self::CHECK_LABELS[$result] ?? '';
+    }
 
     /**
      * @param ReportRow[] $rows Every order (all gateways) created in $period or the one before it.

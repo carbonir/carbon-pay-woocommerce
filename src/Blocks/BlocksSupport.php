@@ -34,10 +34,15 @@ final class BlocksSupport extends AbstractPaymentMethodType
 
     public function get_payment_method_data()
     {
+        // Identity data only on the checkout page itself, never on the cart or in the editor.
+        $payer = !is_admin() && function_exists('is_checkout') && is_checkout() ? Gateway::prefilledPayer() : ['', ''];
+
         return [
             'title' => Settings::TITLE,
             'button_label' => Gateway::ORDER_BUTTON_TEXT,
             'supports' => ['products'],
+            'mobile' => $payer[0],
+            'national_code' => $payer[1],
         ];
     }
 }

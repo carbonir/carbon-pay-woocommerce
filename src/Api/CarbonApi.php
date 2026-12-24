@@ -53,11 +53,16 @@ final class CarbonApi
             'invoice_reference' => $invoiceReference,
             'invoice_amount' => $invoiceAmount,
         ]);
-        $this->requireKeys($data, ['is_paid']);
+        $this->requireKeys($data, ['token', 'invoice_amount', 'is_paid']);
+
+        // An answer about another payment must never complete this one.
+        if ((string) $data['token'] !== $token || (int) $data['invoice_amount'] !== $invoiceAmount) {
+            throw new ApiException(ApiException::KIND_MALFORMED, 'Carbon verified a different token or amount than asked.');
+        }
 
         return [
-            'token' => (string) ($data['token'] ?? $token),
-            'invoice_amount' => (int) ($data['invoice_amount'] ?? $invoiceAmount),
+            'token' => $token,
+            'invoice_amount' => $invoiceAmount,
             'is_paid' => $data['is_paid'] === true,
         ];
     }
