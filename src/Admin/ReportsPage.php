@@ -84,7 +84,7 @@ final class ReportsPage
     public function render(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('Sorry, you are not allowed to access this page.'), 403);
+            wp_die('اجازه دسترسی به این صفحه را ندارید.', 403);
         }
 
         $days = self::requestedRange();
@@ -151,7 +151,7 @@ final class ReportsPage
     {
         check_admin_referer(self::EXPORT_ACTION);
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('Sorry, you are not allowed to access this page.'), 403);
+            wp_die('اجازه دسترسی به این صفحه را ندارید.', 403);
         }
 
         $days = self::requestedRange();
@@ -162,12 +162,12 @@ final class ReportsPage
         header('Content-Type: text/csv; charset=utf-8');
         header(sprintf('Content-Disposition: attachment; filename="carbon-report-%s-%dd.csv"', wp_date('Y-m-d'), $days));
 
+        echo "\xEF\xBB\xBF"; // UTF-8 BOM so Excel shows Persian text.
         $out = fopen('php://output', 'w');
-        fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Persian text.
         foreach (self::csvLines($rows, $currency, static function (int $ts) {
             return $ts > 0 ? wp_date('Y-m-d H:i:s', $ts) : '';
         }) as $line) {
-            fputcsv($out, $line);
+            fputcsv($out, $line, ',', '"', ''); // PHP 8.4 requires the escape argument.
         }
         fclose($out); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
         exit;

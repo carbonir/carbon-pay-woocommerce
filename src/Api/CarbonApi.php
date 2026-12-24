@@ -57,7 +57,7 @@ final class CarbonApi
 
         // An answer about another payment must never complete this one.
         if ((string) $data['token'] !== $token || (int) $data['invoice_amount'] !== $invoiceAmount) {
-            throw new ApiException(ApiException::KIND_MALFORMED, 'Carbon verified a different token or amount than asked.');
+            throw new ApiException(ApiException::KIND_MALFORMED, 'Carbon verified a different token or amount than asked.'); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- logged, never printed.
         }
 
         return [
