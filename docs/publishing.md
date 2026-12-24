@@ -25,6 +25,32 @@ bin/build-zip.sh && unzip -o dist/carbon-pay-for-woocommerce-*.zip -d /tmp/cpw &
 2. [x] **WordPress.org account.** [`carbonir`](https://profiles.wordpress.org/carbonir/) is in `Contributors:` in `readme.txt`. Submit the plugin and answer the review emails from this account.
 3. **Persian interface strings.** Payer- and admin-facing text is written directly in Persian, not wrapped in `__()`. That is allowed, but reviewers may ask for English source strings with a Persian translation. If they do, wrap the strings with the `carbon-pay-for-woocommerce` text domain and move the Persian text into the fa_IR translation.
 4. **Persian listing.** After approval, translate the readme on translate.wordpress.org using `docs/readme-fa.txt`, and the plugin header (name, description), so Persian wp-admin shows «افزونه پرداخت کربن برای ووکامرس» again.
-5. **Assets for the directory page** are ready in `.wordpress-org/` (banners, icons and `screenshot-1.png`…`screenshot-6.png`, matching `== Screenshots ==` in `readme.txt`). After approval, copy them into the SVN `assets/` folder, not into `trunk/`.
-6. **Submit** the zip from `bin/build-zip.sh` at https://wordpress.org/plugins/developers/add/. Review usually takes a few weeks; answer the reviewer's email from the same account.
-7. **After approval**, commit to SVN `trunk/`, tag `tags/1.0.0/`, and keep `Stable tag` in `readme.txt` in step with the version.
+5. [x] **Submit.** The plugin was approved on 2026-11-03. Its SVN repository, https://plugins.svn.wordpress.org/carbon-pay-for-woocommerce/, is still empty, and the public page only appears after the first commit. The first version there is 1.1.0.
+
+## Releasing a version
+
+Needs `svn` and the SVN password of the `carbonir` account (set it at https://profiles.wordpress.org/me/profile/edit/group/3/?screen=svn-password; it is not the login password).
+
+```bash
+VERSION=1.1.0
+REPO=$PWD                                   # this repository
+SVN=$HOME/carbon-pay-svn
+
+bin/build-zip.sh                            # builds the committed code
+svn checkout https://plugins.svn.wordpress.org/carbon-pay-for-woocommerce "$SVN"
+rm -rf /tmp/cpw && unzip -q "dist/carbon-pay-for-woocommerce-$VERSION.zip" -d /tmp/cpw
+rsync -a --delete /tmp/cpw/carbon-pay-for-woocommerce/ "$SVN/trunk/"
+cp .wordpress-org/*.png "$SVN/assets/"      # banners, icons, screenshots: never in trunk/
+
+cd "$SVN"
+svn add --force trunk assets
+svn status | sed -n 's/^! *//p' | while IFS= read -r f; do svn delete "$f"; done   # files this version removed
+svn propset svn:mime-type image/png assets/*.png
+svn copy trunk "tags/$VERSION"
+svn status                                  # look before you commit
+svn commit -m "Release $VERSION" --username carbonir
+```
+
+- `Version`, `CARBON_PAY_VERSION` and `Stable tag` must equal the tag name. WordPress.org serves the tag that `trunk/readme.txt` names.
+- Never change a published tag. Release a new version instead.
+- Then push the commit and tag `v$VERSION` to GitHub, and update the guide on carbon.ir/blog (download, size, SHA-256).
