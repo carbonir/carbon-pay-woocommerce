@@ -29,6 +29,7 @@ final class Assets
         wp_register_script('carbon-pay-handoff', $url . 'js/handoff.js', [], $version, true);
         wp_register_script('carbon-pay-order-status', $url . 'js/order-status.js', [], $version, true);
         wp_register_script('carbon-pay-admin', $url . 'js/admin.js', [], $version, true);
+        wp_register_script('carbon-pay-reports', $url . 'js/reports.js', [], $version, true);
         wp_register_script(
             'carbon-pay-blocks',
             $url . 'js/checkout-blocks.js',
@@ -83,6 +84,12 @@ final class Assets
     public function enqueueFrontend(): void
     {
         $this->enqueueStyles();
+    }
+
+    public function enqueueReports(): void
+    {
+        $this->register();
+        wp_enqueue_script('carbon-pay-reports');
     }
 
     public function enqueueAdmin(): void

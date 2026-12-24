@@ -65,6 +65,31 @@ final class CarbonApi
 
     private function call(string $path, array $payload): array
     {
+        $started = microtime(true);
+        try {
+            $data = $this->send($path, $payload);
+        } catch (ApiException $e) {
+            self::report($path, $e->kind(), $started, $payload);
+
+            throw $e;
+        }
+        self::report($path, null, $started, $payload);
+
+        return $data;
+    }
+
+    /**
+     * Lets Report\ApiHealth count calls and failures. Only the path, error kind, latency and token leave here.
+     */
+    private static function report(string $path, ?string $errorKind, float $started, array $payload): void
+    {
+        if (function_exists('do_action')) {
+            do_action('carbon_pay_api_request', $path, $errorKind, (int) round((microtime(true) - $started) * 1000), (string) ($payload['token'] ?? ''));
+        }
+    }
+
+    private function send(string $path, array $payload): array
+    {
         $response = $this->http->postJson(
             $this->baseUrl . $path,
             ['merchant_code' => $this->merchantCode] + $payload

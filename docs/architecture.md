@@ -26,6 +26,25 @@ checkout ──process_payment()──► POST /v1/cpg/payments ──► order-
 
 On payment creation, only `validation` errors reach the payer, as specific messages: Shahkar mismatch and inquiry outage (on `national_code`), minimum amount (`invoice_amount`), non-Persian names (`payer_first_name` / `payer_last_name`). Every other kind (`network`, `merchant`, `ip`, `gateway_inactive`, `not_allowed`, `rate_limited`, `server`, `malformed`, …) shows the generic «ارتباط با کربن برقرار نشد.». Every create-payment failure, validation included, is logged with source `carbon-pay`.
 
+## Reports and reconciliation
+
+The merchant-code API has no reporting endpoint (only create, verify, reverse; carbon-service's `/v1/merchant/orders/stats` needs a merchant user's Passport token). So reports are built from WooCommerce orders and the Carbon meta the plugin writes, and Carbon itself is asked only through verify.
+
+```
+WcOrderSource (wc_get_orders, all gateways, paged) ─► ReportRow[] ─► CarbonReport::build() (pure) ─► Reports (transient per range,
+                                                                                                        flushed on any order status change)
+CarbonApi::call ─ do_action('carbon_pay_api_request', path, error kind|null, ms, token) ─► ApiHealth (option, per day)
+ReportsPage (WooCommerce › گزارش کربن)  ── window.carbonPayReport ─► assets/js/reports.js (SVG charts)
+     └─ admin-ajax carbon_pay_reconcile ─► Reconciler ─► verify every token, newest first ─► ReturnHandler::apply(PAID)
+AutoReconcile (hourly WP-Cron) ─────────────────────────┘
+```
+
+- **Revenue** counts paid Carbon orders (processing / completed), bucketed by creation day in the site time zone, like WooCommerce Analytics. Refunded orders are excluded and shown separately.
+- **Success rate** = paid ÷ orders that reached Carbon (a token was issued). **Time to pay** = `carbon_verified_at − carbon_token_created_at` of the paying attempt.
+- **Needs attention**: Carbon orders, pending or failed, with at least one token. **Reconciler** never marks anything failed; only a definite "not paid" stores `carbon_reconciled_at`, so after an API error the next run asks again. **AutoReconcile** checks an order at most hourly, only once its token is 10 minutes old (the payer may still be on Carbon's page), and stops after one check made past the token's lifetime.
+- **API health** ignores «بررسی اتصال» probes (`ConnectionCheck::PROBE_TOKEN`). Kept for 400 days in `carbon_pay_api_health` (not autoloaded).
+- The submenu hook suffix comes from `add_submenu_page()`; never hard-code `woocommerce_page_…`: WordPress builds it from the translated menu title.
+
 ## Code layout
 
 ```
@@ -35,12 +54,14 @@ src/
   Settings.php  GatewayId.php  Assets.php
   Api/          CarbonApi (create / verify), WpHttpClient, Response, ApiException (error kinds)
   Payment/      PaymentRequestBuilder, PaymentStarter, ReturnResolver/Handler/Outcome/Response,
-                ErrorPresenter, PayerError
+                ErrorPresenter, PayerError, Reconciler, AutoReconcile (hourly cron)
   Checkout/     PayerDetails (normalise + validate payer identity)
   Gateway/      Gateway (WC_Payment_Gateway)
   Blocks/       BlocksSupport, CheckoutFields (block checkout)
   Frontend/     Handoff (order-pay), StatusView (thank-you / view-order)
-  Admin/        SettingsPage, OrderScreen (payer details, «پرداخت کربن» metabox)
+  Admin/        SettingsPage, OrderScreen (payer details, «پرداخت کربن» metabox), ConnectionCheck,
+                ReportsPage («گزارش کربن», reconcile AJAX, CSV export), DashboardWidget
+  Report/       ReportRow, Period, CarbonReport (pure aggregation), ReportFormat, ApiHealth, WcOrderSource, Reports (cache)
   Currency/     Currencies (IRHR / IRHT registration)
   Order/        OrderMeta (meta keys)
   Migration/    LegacyMigration (GSMPay → Carbon)
@@ -61,6 +82,8 @@ bin/            build-zip.sh, build-icons.mjs, preview.php; not shipped
 | `carbon_pay_http_client` | `WpHttpClient` | Inject an `Api\HttpClient` |
 | `carbon_pay_settings_links` | carbon.ir | Merchant-panel and docs URLs in the settings header |
 | `carbon_pay_form_fields` | enabled, merchant code | Gateway settings fields. The title is fixed (`Settings::TITLE`) even if a field is added. |
+| `carbon_pay_auto_reconcile` | `true` | `false` stops the hourly «بررسی با کربن» of recent unpaid Carbon orders |
+| `carbon_pay_api_request` (action) | | Fired after every Carbon API call with `(path, error kind or null, ms, token)`; feeds the API health report |
 | `carbon_pay_icon` | `assets/logos/carbon-pay-icon.svg` | Gateway icon in wp-admin. The storefront shows the designed label (`templates/checkout/label.php`) instead. |
 
 ## Known limitations

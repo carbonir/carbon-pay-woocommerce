@@ -4,6 +4,8 @@ namespace Carbon\Pay;
 
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 use Carbon\Pay\Admin\ConnectionCheck;
+use Carbon\Pay\Admin\DashboardWidget;
+use Carbon\Pay\Admin\ReportsPage;
 use Carbon\Pay\Admin\OrderScreen;
 use Carbon\Pay\Admin\SettingsPage;
 use Carbon\Pay\Api\ApiException;
@@ -17,11 +19,15 @@ use Carbon\Pay\Frontend\Handoff;
 use Carbon\Pay\Frontend\StatusView;
 use Carbon\Pay\Gateway\Gateway;
 use Carbon\Pay\Migration\LegacyMigration;
+use Carbon\Pay\Payment\AutoReconcile;
 use Carbon\Pay\Payment\PaymentRequestBuilder;
 use Carbon\Pay\Payment\PaymentStarter;
+use Carbon\Pay\Payment\Reconciler;
 use Carbon\Pay\Payment\ReturnHandler;
 use Carbon\Pay\Payment\ReturnResolver;
 use Carbon\Pay\Payment\ReturnResponse;
+use Carbon\Pay\Report\ApiHealth;
+use Carbon\Pay\Report\Reports;
 use WC_Order;
 
 final class Plugin
@@ -56,6 +62,11 @@ final class Plugin
     public static function activate(): void
     {
         update_option(LegacyMigration::VERSION_OPTION, '');
+    }
+
+    public static function deactivate(): void
+    {
+        AutoReconcile::unschedule();
     }
 
     public function declareCompatibility(): void
@@ -102,6 +113,13 @@ final class Plugin
         (new SettingsPage())->register();
         (new ConnectionCheck())->register();
         (new OrderScreen())->register();
+
+        $reports = new Reports();
+        $reports->register();
+        (new ApiHealth())->register();
+        (new AutoReconcile())->register();
+        (new ReportsPage($reports))->register();
+        (new DashboardWidget($reports))->register();
     }
 
     public function assets(): Assets
@@ -152,6 +170,16 @@ final class Plugin
         return $api ? new PaymentStarter($api, new PaymentRequestBuilder(), $this->tokenTtl()) : null;
     }
 
+
+    /**
+     * Null when no merchant code is configured.
+     */
+    public function reconciler(): ?Reconciler
+    {
+        $api = $this->api();
+
+        return $api ? new Reconciler($api, new ReturnHandler(new ReturnResolver($api, $this->tokenTtl()))) : null;
+    }
 
     public function handleReturn(): void
     {

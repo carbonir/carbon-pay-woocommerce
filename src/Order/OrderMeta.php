@@ -15,6 +15,8 @@ final class OrderMeta
     public const TOKEN_CREATED_AT = 'carbon_token_created_at';
     public const VERIFIED_AT = 'carbon_verified_at';
     public const STATUS = 'carbon_status';
+    /** Last «بررسی با کربن» that found no payment. */
+    public const RECONCILED_AT = 'carbon_reconciled_at';
     public const PAYER_MOBILE = 'payer_mobile';
     public const PAYER_NATIONAL_CODE = 'payer_national_code';
 

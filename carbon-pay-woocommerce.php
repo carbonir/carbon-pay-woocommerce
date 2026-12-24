@@ -37,5 +37,6 @@ spl_autoload_register(static function ($class) {
 });
 
 register_activation_hook(__FILE__, [Carbon\Pay\Plugin::class, 'activate']);
+register_deactivation_hook(__FILE__, [Carbon\Pay\Plugin::class, 'deactivate']);
 
 Carbon\Pay\Plugin::instance()->boot();

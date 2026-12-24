@@ -15,6 +15,7 @@
 .ph.ph-copy:before{content: "\e1ca";}
 .ph.ph-currency-circle-dollar:before{content: "\e54c";}
 .ph.ph-device-mobile:before{content: "\e1e0";}
+.ph.ph-download-simple:before{content: "\e20c";}
 .ph.ph-hand-coins:before{content: "\ea8c";}
 .ph.ph-identification-card:before{content: "\e2c8";}
 .ph.ph-link-break:before{content: "\e2e4";}
@@ -36,8 +37,6 @@
 .ph-duotone{/* use !important to prevent issues with browser extensions that change fonts */font-family: "Phosphor-Duotone" !important;speak: never;font-style: normal;font-weight: normal;font-variant: normal;text-transform: none;line-height: 1;/* Better Font Rendering =========== */-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;}
 .ph-duotone.ph-arrow-u-down-left:before{content: "\e07e";opacity: 0.2;}
 .ph-duotone.ph-arrow-u-down-left:after{content: "\e07f";margin-left: -1em;}
-.ph-duotone.ph-hard-drives:before{content: "\e2a0";opacity: 0.2;}
-.ph-duotone.ph-hard-drives:after{content: "\e2a1";margin-left: -1em;}
 @font-face{font-family:"Phosphor-Bold";src:url("./Phosphor-Bold.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:block}
 .ph-bold{/* use !important to prevent issues with browser extensions that change fonts */font-family: "Phosphor-Bold" !important;speak: never;font-style: normal;font-weight: normal;font-variant: normal;text-transform: none;line-height: 1;/* Enable Ligatures ================ */letter-spacing: 0;-webkit-font-feature-settings: "liga";-moz-font-feature-settings: "liga=1";-moz-font-feature-settings: "liga";-ms-font-feature-settings: "liga" 1;font-feature-settings: "liga";-webkit-font-variant-ligatures: discretionary-ligatures;font-variant-ligatures: discretionary-ligatures;/* Better Font Rendering =========== */-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;}
 .ph-bold.ph-check:before{content: "\e182";}

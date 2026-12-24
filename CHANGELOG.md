@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Reports («گزارش کربن», WooCommerce › گزارش کربن)
+- KPI tiles for 7 / 30 / 90 days or 12 months, each compared with the period before: Carbon revenue, paid orders, payment success rate, average order, Carbon's share of store revenue and median time to pay.
+- Charts (dependency-free SVG, Persian calendar): daily revenue (Carbon against other payment methods), payment outcomes, checkout funnel (chose Carbon → reached Carbon → paid), paid and failed per day, time to pay, hour of day and attempts to pay.
+- Carbon API health: calls, error rate, average latency and errors by kind, counted per day without storing request data.
+- Recent Carbon orders, and CSV export of the range (formula-safe, no payer identity).
+- WordPress dashboard widget «کربن در ۷ روز گذشته» with a sales sparkline.
+
+### Reconciliation
+- «بررسی با کربن» on unpaid orders that reached Carbon (one by one or all at once): asks Carbon's verify API about every token the order has and completes the order when Carbon reports it paid, so a lost callback or webhook no longer leaves a paid order unpaid. A "not paid" answer changes nothing.
+- Hourly WP-Cron job does the same for Carbon orders of the last three days (`carbon_pay_auto_reconcile` filter to turn it off). Cleared on deactivation.
+
 ## 1.0.0
 
 First public release. Replaces `gsmpay-woocommerce` 1.1.0.

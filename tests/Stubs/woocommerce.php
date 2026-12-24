@@ -163,6 +163,7 @@ class WC_Order
     public function get_order_number() { return $this->number; }
     public function get_order_key() { return $this->order_key; }
     public function get_currency() { return $this->currency; }
+    public function get_status() { return $this->status; }
     public function get_total() { return $this->total; }
     public function get_date_created() { return $this->date_created; }
     public function get_date_paid() { return $this->date_paid; }

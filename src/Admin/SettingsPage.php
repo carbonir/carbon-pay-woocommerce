@@ -66,7 +66,11 @@ final class SettingsPage
      */
     public function actionLinks($links): array
     {
-        array_unshift($links, sprintf('<a href="%s">%s</a>', esc_url(self::url()), 'تنظیمات'));
+        array_unshift(
+            $links,
+            sprintf('<a href="%s">%s</a>', esc_url(self::url()), 'تنظیمات'),
+            sprintf('<a href="%s">%s</a>', esc_url(ReportsPage::url()), 'گزارش')
+        );
 
         return $links;
     }

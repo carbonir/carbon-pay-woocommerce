@@ -29,7 +29,7 @@ Carbon Pay connects your WooCommerce store to the Carbon payment gateway (CPG). 
 
 This plugin connects to the Carbon payment gateway API, operated by Carbon (https://carbon.ir), to create and verify payments. Without it the plugin cannot take payments.
 
-* **When:** when a customer places an order with Carbon Pay, when the customer returns from the Carbon payment page (or Carbon notifies your store) and when the store re-checks a payment.
+* **When:** when a customer places an order with Carbon Pay, when the customer returns from the Carbon payment page (or Carbon notifies your store), when the store re-checks a payment, when a shop manager presses «بررسی با کربن» in the Carbon report, and once an hour in the background for unpaid Carbon orders of the last three days (turn this off with the `carbon_pay_auto_reconcile` filter).
 * **Where:** `https://api.carbon.ir`. The customer is then redirected to Carbon's hosted payment page.
 * **What is sent:** your merchant code; the order number, date and total; the order's line items, fees and shipping (name, quantity, price, discount, tax); your store's return URL; and the customer's first name, last name, mobile number and national ID code, which Carbon requires to identify the payer. Verification requests send the payment token, the order number and the amount.
 
