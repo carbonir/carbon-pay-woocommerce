@@ -84,6 +84,16 @@ The plugin is built for Iranian stores. It has a Persian, right-to-left interfac
       <p align="center"><sub><b>Order screen.</b> The «پرداخت کربن» box with the payment status, the amount sent and the payment ID.</sub></p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src=".wordpress-org/screenshot-7.png" alt="Carbon report">
+      <p align="center"><sub><b>Carbon report.</b> Sales, payment outcomes and the payment funnel.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src=".wordpress-org/screenshot-8.png" alt="Orders to check and connection status">
+      <p align="center"><sub><b>Orders to check.</b> Unpaid orders to check with Carbon, and the connection status.</sub></p>
+    </td>
+  </tr>
 </table>
 
 <p align="center">

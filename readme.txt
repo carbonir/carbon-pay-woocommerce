@@ -78,6 +78,9 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 4. Payment result: status unknown, with a safe "check again" action that never invites a double charge.
 5. Gateway settings with the return URL and the connection check.
 6. The Carbon Pay box on the order screen.
+7. Carbon report: sales, payment outcomes and the payment funnel for the last 7, 30 or 90 days, or 12 months.
+8. Carbon report: unpaid orders to check with Carbon, and the connection status.
+9. Carbon in the last 7 days, on the WordPress dashboard.
 
 == Changelog ==
 

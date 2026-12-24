@@ -25,7 +25,7 @@ bin/build-zip.sh && unzip -o dist/carbon-pay-for-woocommerce-*.zip -d /tmp/cpw &
 2. [x] **WordPress.org account.** [`carbonir`](https://profiles.wordpress.org/carbonir/) is in `Contributors:` in `readme.txt`. Submit the plugin and answer the review emails from this account.
 3. **Persian interface strings.** Payer- and admin-facing text is written directly in Persian, not wrapped in `__()`. That is allowed, but reviewers may ask for English source strings with a Persian translation. If they do, wrap the strings with the `carbon-pay-for-woocommerce` text domain and move the Persian text into the fa_IR translation.
 4. **Persian listing.** After approval, translate the readme on translate.wordpress.org using `docs/readme-fa.txt`, and the plugin header (name, description), so Persian wp-admin shows «افزونه پرداخت کربن برای ووکامرس» again.
-5. [x] **Submit.** The plugin was approved on 2026-11-03. Its SVN repository, https://plugins.svn.wordpress.org/carbon-pay-for-woocommerce/, is still empty, and the public page only appears after the first commit. The first version there is 1.1.0.
+5. [x] **Submit.** The plugin was approved on 2026-11-03. 1.1.0, the first version there, went live on 2026-12-25: https://wordpress.org/plugins/carbon-pay-for-woocommerce/.
 
 ## Releasing a version
 
@@ -53,4 +53,5 @@ svn commit -m "Release $VERSION" --username carbonir
 
 - `Version`, `CARBON_PAY_VERSION` and `Stable tag` must equal the tag name. WordPress.org serves the tag that `trunk/readme.txt` names.
 - Never change a published tag. Release a new version instead.
+- Exception: screenshots and `readme.txt` need no new version. Copy the images to `assets/` and `readme.txt` to both `trunk/` and `tags/<stable tag>/`, then commit.
 - Then push the commit and tag `v$VERSION` to GitHub, and update the guide on carbon.ir/blog (download, size, SHA-256).
