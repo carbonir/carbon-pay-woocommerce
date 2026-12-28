@@ -12,7 +12,7 @@ final class Settings
 {
     public const OPTION = 'woocommerce_WC_Carbon_Pay_settings';
 
-    public const TITLE = 'کربن — پرداخت با قدرت خرید و تجمیع اعتبار';
+    public const TITLE = 'کربن — درگاه یکپارچه پرداخت اقساطی';
     public const API_BASE = 'https://api.carbon.ir';
 
     /** Keys earlier versions saved (merchant-editable title and description, test environment). */

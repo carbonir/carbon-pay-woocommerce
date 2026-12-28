@@ -18,7 +18,7 @@ use WC_Order;
 use WC_Payment_Gateway;
 
 /**
- * The «کربن — پرداخت با قدرت خرید و تجمیع اعتبار» payment method.
+ * The «کربن — درگاه یکپارچه پرداخت اقساطی» payment method.
  */
 class Gateway extends WC_Payment_Gateway
 {

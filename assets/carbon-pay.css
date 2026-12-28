@@ -324,7 +324,7 @@
    Designs 2a (checkout), 1d (hand-off), 1f–1l (result cards). Theme-native: white + hairline
    surfaces that sit in any theme; orange only for the mark, the sources and live progress. */
 
-/* payment option label: mark · «کربن» | «قدرت خرید + تجمیع اعتبار» */
+/* payment option label: mark · «کربن» | «درگاه یکپارچه پرداخت اقساطی» */
 .carbon-pay.cp-option-label { display: inline-flex; align-items: center; gap: 10px; min-width: 0; vertical-align: middle; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--cp-text); }
 .carbon-pay.cp-option-label .cp-mark { width: 24px; height: 24px; color: var(--cp-ink); }
 .carbon-pay .cp-option-label__brand { font-size: 15px; font-weight: 700; color: var(--cp-ink); }

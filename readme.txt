@@ -4,7 +4,7 @@ Tags: woocommerce, payment gateway, iran, bnpl, carbon
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,9 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 
 == Changelog ==
 
+= 1.1.2 =
+* Changed: the payment method has a new name at checkout, in WooCommerce › Settings › Payments and on new orders: «کربن — درگاه یکپارچه پرداخت اقساطی» (Carbon, unified instalment payment gateway). Existing orders keep the old name.
+
 = 1.1.1 =
 * New: the checkout and settings now present credit aggregation (تجمیع اعتبار) next to purchasing power.
 * Fixed: the "Guide" button in the settings opens the setup guide, and the panel button opens the Carbon panel.
@@ -117,6 +120,9 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 * Connection check in the settings for the merchant code and the server IP whitelist.
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+New payment method name at checkout and in the payments list. Nothing to set up.
 
 = 1.1.1 =
 Texts for credit aggregation, working guide and panel links, and a tidier row in the payments list.

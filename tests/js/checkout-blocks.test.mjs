@@ -55,14 +55,14 @@ test('registers the WC_Carbon_Pay method with settings from PHP', () => {
     assert.equal(method.canMakePayment(), true);
 });
 
-test('label is mark · کربن | قدرت خرید + تجمیع اعتبار, whatever the title', () => {
+test('label is mark · کربن | درگاه یکپارچه پرداخت اقساطی, whatever the title', () => {
     const { win } = fakeWindow({ title: 'anything' });
     const method = blocks.buildPaymentMethod(win);
     const nodes = render(method.label);
 
     assert.ok(nodes.some((n) => n.props && n.props.className === 'carbon-pay cp-option-label'));
     assert.ok(nodes.some((n) => n.props && n.props.className === 'cp-mark'));
-    assert.equal(text(method.label), 'کربنقدرت خرید + تجمیع اعتبار');
+    assert.equal(text(method.label), 'کربندرگاه یکپارچه پرداخت اقساطی');
 });
 
 test('content lists the purchasing-power sources as chips and the secure-page note', () => {
@@ -83,7 +83,7 @@ test('falls back to defaults when PHP sends nothing', () => {
     const method = blocks.buildPaymentMethod(win);
     assert.deepEqual(method.supports.features, ['products']);
     assert.equal(method.placeOrderButtonLabel, 'پرداخت با کربن');
-    assert.equal(method.ariaLabel, 'کربن — پرداخت با قدرت خرید و تجمیع اعتبار');
+    assert.equal(method.ariaLabel, 'کربن — درگاه یکپارچه پرداخت اقساطی');
 });
 
 const TYPES = { SUCCESS: 'success', ERROR: 'error' };

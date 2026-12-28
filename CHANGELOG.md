@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+### Changed
+- The payment method is now «کربن — درگاه یکپارچه پرداخت اقساطی», and its checkout label «کربن | درگاه یکپارچه پرداخت اقساطی». Existing orders keep the title they were placed with.
+
 ## 1.1.1
 
 ### Added

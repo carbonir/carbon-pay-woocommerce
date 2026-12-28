@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.1.1-F2541B">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.1.2-F2541B">
   <img alt="WordPress" src="https://img.shields.io/badge/WordPress-6.4%2B-21759B?logo=wordpress&logoColor=white">
   <img alt="WooCommerce" src="https://img.shields.io/badge/WooCommerce-8.9%2B-96588A?logo=woocommerce&logoColor=white">
   <img alt="PHP" src="https://img.shields.io/badge/PHP-7.4%20%E2%80%93%208.5-777BB4?logo=php&logoColor=white">
@@ -116,7 +116,7 @@ The plugin is built for Iranian stores. It has a Persian, right-to-left interfac
 ## Installation
 
 1. Install **Carbon Pay for WooCommerce** from **Plugins › Add New**, or upload the release zip, and activate it. WooCommerce must be active.
-2. Go to **WooCommerce › Settings › Payments** and open **کربن — پرداخت با قدرت خرید و تجمیع اعتبار**.
+2. Go to **WooCommerce › Settings › Payments** and open **کربن — درگاه یکپارچه پرداخت اقساطی**.
 3. Enter your **merchant code** (کد پذیرنده).
 4. In the Carbon panel, register the **return URL** shown in the settings, plus your server's outgoing IP.
 5. Press **بررسی اتصال** (check connection) to confirm that Carbon accepts the merchant code and the IP.
