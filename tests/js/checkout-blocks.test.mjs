@@ -55,14 +55,14 @@ test('registers the WC_Carbon_Pay method with settings from PHP', () => {
     assert.equal(method.canMakePayment(), true);
 });
 
-test('label is mark · کربن | پرداخت با قدرت خرید و تجمیع اعتبار, whatever the title', () => {
+test('label is mark · کربن | قدرت خرید + تجمیع اعتبار, whatever the title', () => {
     const { win } = fakeWindow({ title: 'anything' });
     const method = blocks.buildPaymentMethod(win);
     const nodes = render(method.label);
 
     assert.ok(nodes.some((n) => n.props && n.props.className === 'carbon-pay cp-option-label'));
     assert.ok(nodes.some((n) => n.props && n.props.className === 'cp-mark'));
-    assert.equal(text(method.label), 'کربنپرداخت با قدرت خرید و تجمیع اعتبار');
+    assert.equal(text(method.label), 'کربنقدرت خرید + تجمیع اعتبار');
 });
 
 test('content lists the purchasing-power sources as chips and the secure-page note', () => {

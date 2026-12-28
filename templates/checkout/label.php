@@ -1,9 +1,9 @@
 <?php
 /**
- * Payment option label: mark · «کربن» | «پرداخت با قدرت خرید و تجمیع اعتبار» (design 2a).
+ * Payment option label: mark · «کربن» | «قدرت خرید + تجمیع اعتبار» (design 2a).
  * Classic checkout prints it from Gateway::get_icon() next to the plain title, which carbon-pay.css
  * hides; aria-hidden so screen readers read the title once. Mirrored in assets/js/checkout-blocks.js.
  */
 defined('ABSPATH') || exit;
 ?>
-<span class="carbon-pay cp-option-label" aria-hidden="true"><span class="cp-mark"></span><b class="cp-option-label__brand">کربن</b><span class="cp-option-label__sep"></span><span class="cp-option-label__text">پرداخت با قدرت خرید و تجمیع اعتبار</span></span>
+<span class="carbon-pay cp-option-label" aria-hidden="true"><span class="cp-mark"></span><b class="cp-option-label__brand">کربن</b><span class="cp-option-label__sep"></span><span class="cp-option-label__text">قدرت خرید + تجمیع اعتبار</span></span>

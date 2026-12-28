@@ -324,11 +324,12 @@
    Designs 2a (checkout), 1d (hand-off), 1f–1l (result cards). Theme-native: white + hairline
    surfaces that sit in any theme; orange only for the mark, the sources and live progress. */
 
-/* payment option label: mark · «کربن» | «پرداخت با قدرت خرید و تجمیع اعتبار» */
+/* payment option label: mark · «کربن» | «قدرت خرید + تجمیع اعتبار» */
 .carbon-pay.cp-option-label { display: inline-flex; align-items: center; gap: 10px; min-width: 0; vertical-align: middle; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--cp-text); }
 .carbon-pay.cp-option-label .cp-mark { width: 24px; height: 24px; color: var(--cp-ink); }
 .carbon-pay .cp-option-label__brand { font-size: 15px; font-weight: 700; color: var(--cp-ink); }
 .carbon-pay .cp-option-label__sep { width: 1px; height: 14px; background: var(--cp-line-strong); flex: none; }
+.carbon-pay .cp-option-label__text { text-wrap: balance; }
 /* Classic checkout prints the plain gateway title before the designed label (Gateway::get_icon()). */
 .wc_payment_method.payment_method_WC_Carbon_Pay > label { font-size: 0; }
 .wc_payment_method.payment_method_WC_Carbon_Pay > label > .carbon-pay.cp-option-label { font-size: 14px; }

@@ -1,7 +1,7 @@
 /**
  * Block checkout payment method (design 2a). Mirrors templates/checkout/label.php, fieldset.php and
  * templates/partials/power-sources.php.
- * Label: mark · «کربن» | «پرداخت با قدرت خرید و تجمیع اعتبار». Content: purchasing-power chips, mobile and national
+ * Label: mark · «کربن» | «قدرت خرید + تجمیع اعتبار». Content: purchasing-power chips, mobile and national
  * code, secure-page note. WooCommerce mounts the content only while Carbon is selected, so the two
  * fields never appear for, or block, another payment method. They reach Gateway::process_payment()
  * as payment data under the same names the classic form uses.
@@ -118,7 +118,7 @@
                 el('span', { className: 'cp-mark', 'aria-hidden': 'true' }),
                 el('b', { className: 'cp-option-label__brand' }, 'کربن'),
                 el('span', { className: 'cp-option-label__sep', 'aria-hidden': 'true' }),
-                el('span', { className: 'cp-option-label__text' }, 'پرداخت با قدرت خرید و تجمیع اعتبار')
+                el('span', { className: 'cp-option-label__text' }, 'قدرت خرید + تجمیع اعتبار')
             );
         }
 
