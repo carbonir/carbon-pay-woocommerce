@@ -24,7 +24,7 @@ $carbon_pay_badge = $carbon_pay_badges[$status] ?? $carbon_pay_badges['pending']
 <div class="carbon-pay cp-metabox">
     <div class="cp-row">
         <span class="cp-tile cp-tile--ink cp-tile--sm"><span class="cp-mark" aria-hidden="true"></span></span>
-        <span class="cp-row__text"><span class="cp-row__title cp-row__title--bold" style="font-size:14px">کربن</span><span class="cp-row__sub">پرداخت با قدرت خرید</span></span>
+        <span class="cp-row__text"><span class="cp-row__title cp-row__title--bold" style="font-size:14px">کربن</span><span class="cp-row__sub">قدرت خرید و تجمیع اعتبار</span></span>
         <span class="cp-badge cp-badge--<?php echo esc_attr($carbon_pay_badge[0]); ?>"><i class="ph-fill <?php echo esc_attr($carbon_pay_badge[1]); ?>" aria-hidden="true"></i><?php echo esc_html($carbon_pay_badge[2]); ?></span>
     </div>
     <div class="cp-metabox__amount">

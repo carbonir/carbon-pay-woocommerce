@@ -1,7 +1,7 @@
 /**
  * Block checkout payment method (design 2a). Mirrors templates/checkout/label.php, fieldset.php and
  * templates/partials/power-sources.php.
- * Label: mark · «کربن» | «پرداخت با قدرت خرید». Content: purchasing-power chips, mobile and national
+ * Label: mark · «کربن» | «پرداخت با قدرت خرید و تجمیع اعتبار». Content: purchasing-power chips, mobile and national
  * code, secure-page note. WooCommerce mounts the content only while Carbon is selected, so the two
  * fields never appear for, or block, another payment method. They reach Gateway::process_payment()
  * as payment data under the same names the classic form uses.
@@ -20,7 +20,7 @@
         ['ph-wallet', 'پول نقد'],
         ['ph-coins', 'طلا و نقره'],
         ['ph-currency-circle-dollar', 'رمزارز'],
-        ['ph-hand-coins', 'اعتبار و تسهیلات']
+        ['ph-hand-coins', 'تجمیع اعتبار و تسهیلات']
     ];
 
     var FIELDS = [
@@ -105,7 +105,7 @@
         var el = element.createElement;
         var decode = win.wp.htmlEntities.decodeEntities;
         var settings = win.wc.wcSettings.getSetting(NAME + '_data', {});
-        var title = decode(settings.title || 'کربن — پرداخت با قدرت خرید');
+        var title = decode(settings.title || 'کربن — پرداخت با قدرت خرید و تجمیع اعتبار');
 
         function icon(classes) {
             return el('i', { className: classes, 'aria-hidden': 'true' });
@@ -118,7 +118,7 @@
                 el('span', { className: 'cp-mark', 'aria-hidden': 'true' }),
                 el('b', { className: 'cp-option-label__brand' }, 'کربن'),
                 el('span', { className: 'cp-option-label__sep', 'aria-hidden': 'true' }),
-                el('span', { className: 'cp-option-label__text' }, 'پرداخت با قدرت خرید')
+                el('span', { className: 'cp-option-label__text' }, 'پرداخت با قدرت خرید و تجمیع اعتبار')
             );
         }
 
@@ -196,7 +196,8 @@
                         SOURCES.map(function (source) {
                             return el('li', { key: source[0], className: 'cp-chip' }, icon('ph ' + source[0]), source[1]);
                         })
-                    )
+                    ),
+                    el('p', { className: 'cp-power__hint' }, 'اعتبار چند سرویس را با هم و در کنار دارایی‌تان، در همین خرید استفاده کنید.')
                 ),
                 el(
                     'div',

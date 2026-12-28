@@ -18,7 +18,7 @@ use WC_Order;
 use WC_Payment_Gateway;
 
 /**
- * The «کربن — پرداخت با قدرت خرید» payment method.
+ * The «کربن — پرداخت با قدرت خرید و تجمیع اعتبار» payment method.
  */
 class Gateway extends WC_Payment_Gateway
 {
@@ -35,7 +35,7 @@ class Gateway extends WC_Payment_Gateway
         $this->icon = (string) apply_filters('carbon_pay_icon', CARBON_PAY_URL . 'assets/logos/carbon-pay-icon.svg');
         $this->has_fields = true;
         $this->method_title = Settings::TITLE;
-        $this->method_description = 'تنظیمات پرداخت با کربن';
+        $this->method_description = 'خرید با پول نقد، طلا و نقره و تجمیع اعتبار چند سرویس در یک پرداخت';
         $this->order_button_text = self::ORDER_BUTTON_TEXT;
         $this->supports = ['products'];
 

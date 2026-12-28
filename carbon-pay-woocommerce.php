@@ -2,8 +2,8 @@
 /**
  * Plugin Name:          Carbon Pay for WooCommerce
  * Plugin URI:           https://github.com/carbonir/carbon-pay-woocommerce
- * Description:          Let customers pay with their Carbon purchasing power (cash, gold and silver, credit and instalments) through the Carbon CPG payment gateway.
- * Version:              1.1.0
+ * Description:          Let customers pay with their Carbon purchasing power (cash, gold and silver, and several credit services combined in one purchase) through the Carbon CPG payment gateway.
+ * Version:              1.1.1
  * Author:               سکوی مدیریت آرمان
  * Author URI:           https://carbon.ir
  * Text Domain:          carbon-pay-for-woocommerce
@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('CARBON_PAY_VERSION', '1.1.0');
+define('CARBON_PAY_VERSION', '1.1.1');
 define('CARBON_PAY_FILE', __FILE__);
 define('CARBON_PAY_DIR', plugin_dir_path(__FILE__));
 define('CARBON_PAY_URL', plugin_dir_url(__FILE__));

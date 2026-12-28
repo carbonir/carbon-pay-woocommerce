@@ -39,6 +39,18 @@ final class SettingsPage
     }
 
     /**
+     * WooCommerce › Settings › Payments, the list of all payment methods.
+     */
+    public static function isPaymentsList(): bool
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen check.
+        $tab = isset($_GET['tab']) && is_string($_GET['tab']) ? sanitize_key($_GET['tab']) : '';
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen check.
+        return isset($_GET['page']) && $_GET['page'] === 'wc-settings' && $tab === 'checkout' && self::currentSection() === '';
+    }
+
+    /**
      * ?section=wc_carbon_pay (links and bookmarks from pre-1.0 builds) renders an empty page; send it to the working one.
      */
     public function redirectLowercaseSection(): void

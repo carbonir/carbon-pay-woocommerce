@@ -4,15 +4,20 @@ Tags: woocommerce, payment gateway, iran, bnpl, carbon
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept payments with Carbon purchasing power: cash, gold and silver holdings, and Carbon credit and instalments.
+Accept payments with Carbon purchasing power (cash, gold and silver) and credit aggregation: several credit services in one purchase.
 
 == Description ==
 
-Carbon Pay connects your WooCommerce store to the Carbon payment gateway (CPG). Your customers pay with their Carbon purchasing power, which combines cash, gold and silver holdings, and credit or instalments, and you are settled immediately.
+Carbon Pay connects your WooCommerce store to the Carbon payment gateway (CPG). Your customers pay in two ways, or both at once, and you are settled immediately:
+
+* **Purchasing power (قدرت خرید):** cash, and gold and silver holdings, spent directly at checkout.
+* **Credit aggregation (تجمیع اعتبار):** credit and instalments from several credit services, combined in one purchase.
+
+The plugin supports:
 
 * Classic and block checkout
 * HPOS (High-Performance Order Storage) compatible
@@ -23,7 +28,7 @@ Carbon Pay connects your WooCommerce store to the Carbon payment gateway (CPG). 
 
 * WooCommerce 8.9 or later (tested up to 11.4)
 * Store currency Iranian Rial (IRR), Toman (IRT), thousand Rial (IRHR) or thousand Toman (IRHT). The gateway hides itself for other currencies.
-* An active gateway in the Carbon merchant panel, with your server's IP address whitelisted
+* An active gateway in the Carbon panel (https://my.carbon.ir), with your server's IP address whitelisted
 
 == External services ==
 
@@ -41,7 +46,9 @@ This plugin connects to the Carbon payment gateway API, operated by Carbon (http
 1. Install and activate the plugin. WooCommerce must be active.
 2. Go to WooCommerce › Settings › Payments and open "Carbon Pay".
 3. Enter your merchant code.
-4. Register the return URL and the server IP shown below the settings in the Carbon merchant panel.
+4. Register the return URL shown below the settings, and your server's outgoing IP, in the Carbon panel.
+
+Step-by-step guide in Persian: https://carbon.ir/blog/woocommerce-carbon-pay-plugin-setup/
 
 == Frequently Asked Questions ==
 
@@ -51,7 +58,7 @@ The gateway is only shown when it is enabled, a merchant code is set, and the st
 
 = Customers see "Could not connect to Carbon". =
 
-Usually the merchant code is wrong or your server's IP is not whitelisted in the Carbon merchant panel. The details are logged under WooCommerce › Status › Logs, source `carbon-pay`.
+Usually the merchant code is wrong or your server's IP is not whitelisted in the Carbon panel. The details are logged under WooCommerce › Status › Logs, source `carbon-pay`.
 
 = How do I test before going live? =
 
@@ -72,7 +79,7 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 
 == Screenshots ==
 
-1. Carbon Pay at checkout: the customer's Carbon purchasing power (cash, gold and silver, crypto, credit and instalments).
+1. Carbon Pay at checkout: the customer's Carbon purchasing power (cash, gold and silver, crypto) and credit aggregation.
 2. Hand-off to the Carbon payment page, with a short countdown and a button to continue.
 3. Payment result: paid, with the Carbon reference.
 4. Payment result: status unknown, with a safe "check again" action that never invites a double charge.
@@ -83,6 +90,12 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 9. Carbon in the last 7 days, on the WordPress dashboard.
 
 == Changelog ==
+
+= 1.1.1 =
+* New: the checkout and settings now present credit aggregation (تجمیع اعتبار) next to purchasing power.
+* Fixed: the "Guide" button in the settings opens the setup guide, and the panel button opens the Carbon panel.
+* Fixed: the "Manage" button of Carbon in WooCommerce › Settings › Payments no longer sticks to the title in right-to-left stores.
+* Changed: clearer texts in the settings and the connection check.
 
 = 1.1.0 =
 * Important for stores priced in thousand Rial (IRHR) or thousand Toman (IRHT): 1.0.0 sent a tenth of the price to Carbon. The full amount is sent now. Payments started with the old amount are put on hold for you to review.
@@ -104,6 +117,9 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 * Connection check in the settings for the merchant code and the server IP whitelist.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Texts for credit aggregation, working guide and panel links, and a tidier row in the payments list.
 
 = 1.1.0 =
 Security and payment fixes; update soon. If your store currency is thousand Rial or thousand Toman, stop taking Carbon payments until you have updated.

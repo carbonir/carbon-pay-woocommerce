@@ -1,6 +1,6 @@
 <?php
 /**
- * «قدرت خرید شما در کربن» and its sources as chips (design 2a). Mirrored in assets/js/checkout-blocks.js.
+ * «قدرت خرید شما در کربن» and its sources as chips (design 2a), and what credit aggregation means. Mirrored in assets/js/checkout-blocks.js.
  */
 defined('ABSPATH') || exit;
 
@@ -8,7 +8,7 @@ $carbon_pay_sources = [
     ['ph-wallet', 'پول نقد'],
     ['ph-coins', 'طلا و نقره'],
     ['ph-currency-circle-dollar', 'رمزارز'],
-    ['ph-hand-coins', 'اعتبار و تسهیلات'],
+    ['ph-hand-coins', 'تجمیع اعتبار و تسهیلات'],
 ];
 ?>
 <div class="cp-power">
@@ -18,4 +18,5 @@ $carbon_pay_sources = [
             <li class="cp-chip"><i class="ph <?php echo esc_attr($carbon_pay_icon); ?>" aria-hidden="true"></i><?php echo esc_html($carbon_pay_text); ?></li>
         <?php endforeach; ?>
     </ul>
+    <p class="cp-power__hint">اعتبار چند سرویس را با هم و در کنار دارایی‌تان، در همین خرید استفاده کنید.</p>
 </div>

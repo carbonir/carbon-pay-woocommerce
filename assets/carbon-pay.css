@@ -308,6 +308,13 @@
 .carbon-pay .cp-check__time { font-size: 12px; color: var(--cp-text-2); }
 .carbon-pay .cp-btn.is-busy i { animation: cp-rotate 1s linear infinite; }
 
+/* Our row in WooCommerce › Settings › Payments. In RTL WooCommerce flips these margins twice, which leaves
+   «مدیریت» stuck to the title. Put it at the end of the row, next to the menu, as in LTR. */
+@media (min-width: 783px) {
+  html[dir="rtl"] #WC_Carbon_Pay .woocommerce-list__item-buttons { margin-left: 0; margin-right: auto; }
+  html[dir="rtl"] #WC_Carbon_Pay .woocommerce-list__item-after { margin-right: 16px; }
+}
+
 /* order metabox */
 .carbon-pay.cp-metabox { display: grid; gap: 14px; font-size: 13px; }
 .carbon-pay.cp-metabox .cp-alert { padding: 10px 12px; font-size: 12.5px; }
@@ -317,7 +324,7 @@
    Designs 2a (checkout), 1d (hand-off), 1f–1l (result cards). Theme-native: white + hairline
    surfaces that sit in any theme; orange only for the mark, the sources and live progress. */
 
-/* payment option label: mark · «کربن» | «پرداخت با قدرت خرید» */
+/* payment option label: mark · «کربن» | «پرداخت با قدرت خرید و تجمیع اعتبار» */
 .carbon-pay.cp-option-label { display: inline-flex; align-items: center; gap: 10px; min-width: 0; vertical-align: middle; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--cp-text); }
 .carbon-pay.cp-option-label .cp-mark { width: 24px; height: 24px; color: var(--cp-ink); }
 .carbon-pay .cp-option-label__brand { font-size: 15px; font-weight: 700; color: var(--cp-ink); }
@@ -333,6 +340,7 @@
 .carbon-pay.cp-checkout { container-type: inline-size; display: grid; gap: 12px; min-width: 0; margin: 4px 0 0; padding: 0; border: 0; }
 .carbon-pay .cp-power { display: grid; gap: 10px; }
 .carbon-pay .cp-power__label { font-size: 12px; font-weight: 600; color: var(--cp-text-2); }
+.carbon-pay .cp-power__hint { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--cp-text-2); }
 .carbon-pay .cp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .carbon-pay .cp-chip {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;

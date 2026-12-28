@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1
+
+### Added
+- Credit aggregation (تجمیع اعتبار) next to purchasing power: payment method title and label, checkout chips with a one-line explanation, settings header and order box.
+
+### Fixed
+- «راهنما» in the settings opens the setup guide on carbon.ir/blog, and the panel button opens `my.carbon.ir`.
+- WooCommerce › Settings › Payments: «مدیریت» sat against Carbon's title in RTL, because WooCommerce's stylesheet flips those margins twice. The rule covers Carbon's row only.
+
+### Changed
+- «پنل پذیرندگی» is now «پنل کاربری», and the connection check text is shorter.
+
 ## 1.1.0
 
 Fixes the issues of a merchant's review of 1.0.0.

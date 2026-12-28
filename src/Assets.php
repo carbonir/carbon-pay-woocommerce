@@ -65,6 +65,9 @@ final class Assets
         $this->register();
 
         $onSettings = $hook === 'woocommerce_page_wc-settings' && SettingsPage::isCurrentScreen();
+        if (!$onSettings && SettingsPage::isPaymentsList()) {
+            $this->enqueueStyles(); // Aligns our row (see carbon-pay.css).
+        }
 
         $screen = function_exists('get_current_screen') ? get_current_screen() : null;
         $onOrder = ($hook === 'post.php' && $screen && $screen->post_type === 'shop_order')

@@ -11,12 +11,12 @@
 </h1>
 
 <p align="center">
-  <strong>Let your customers pay with their Carbon purchasing power: cash, gold and silver, crypto, credit and instalments.</strong><br>
-  <span dir="rtl">افزونه پرداخت کربن برای ووکامرس — پرداخت با قدرت خرید</span>
+  <strong>Let your customers pay with their Carbon purchasing power: cash, gold and silver, crypto, and several credit services combined in one purchase.</strong><br>
+  <span dir="rtl">افزونه پرداخت کربن برای ووکامرس — پرداخت با قدرت خرید و تجمیع اعتبار</span>
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.1.0-F2541B">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.1.1-F2541B">
   <img alt="WordPress" src="https://img.shields.io/badge/WordPress-6.4%2B-21759B?logo=wordpress&logoColor=white">
   <img alt="WooCommerce" src="https://img.shields.io/badge/WooCommerce-8.9%2B-96588A?logo=woocommerce&logoColor=white">
   <img alt="PHP" src="https://img.shields.io/badge/PHP-7.4%20%E2%80%93%208.5-777BB4?logo=php&logoColor=white">
@@ -35,7 +35,7 @@
 
 ---
 
-Carbon Pay connects your WooCommerce store to the **Carbon payment gateway (CPG)**. At checkout, customers pay with their Carbon purchasing power, which combines cash, gold and silver holdings, crypto, and Carbon credit or instalments. You get paid right away.
+Carbon Pay connects your WooCommerce store to the **Carbon payment gateway (CPG)**. At checkout, customers pay with their Carbon purchasing power, which combines cash, gold and silver holdings and crypto, and with **credit aggregation** (تجمیع اعتبار), which combines credit from several credit services in one purchase. You get paid right away.
 
 The plugin is built for Iranian stores. It has a Persian, right-to-left interface, supports Rial and Toman, and works with both the classic and the block checkout.
 
@@ -111,14 +111,14 @@ The plugin is built for Iranian stores. It has a Persian, right-to-left interfac
 | WooCommerce | 8.9 or later, tested up to 11.4 |
 | PHP | 7.4 – 8.5 |
 | Store currency | IRR, IRT, IRHR or IRHT. The gateway hides itself for any other currency. |
-| Carbon | An active gateway (merchant code) in the [Carbon merchant panel](https://carbon.ir), with your server's IP whitelisted |
+| Carbon | An active gateway (merchant code) in the [Carbon panel](https://my.carbon.ir), with your server's IP whitelisted |
 
 ## Installation
 
 1. Install **Carbon Pay for WooCommerce** from **Plugins › Add New**, or upload the release zip, and activate it. WooCommerce must be active.
-2. Go to **WooCommerce › Settings › Payments** and open **کربن — پرداخت با قدرت خرید**.
+2. Go to **WooCommerce › Settings › Payments** and open **کربن — پرداخت با قدرت خرید و تجمیع اعتبار**.
 3. Enter your **merchant code** (کد پذیرنده).
-4. In the Carbon merchant panel, register the **return URL** shown in the settings, plus your server's outgoing IP.
+4. In the Carbon panel, register the **return URL** shown in the settings, plus your server's outgoing IP.
 5. Press **بررسی اتصال** (check connection) to confirm that Carbon accepts the merchant code and the IP.
 
 Errors that customers should not see (merchant code, IP whitelist, server errors) are logged under **WooCommerce › Status › Logs**, source `carbon-pay`.
@@ -134,7 +134,7 @@ The gateway only appears when it is enabled, a merchant code is set, and the sto
 <details>
 <summary><b>Customers see "Could not connect to Carbon".</b></summary>
 
-Usually the merchant code is wrong or your server's IP is not whitelisted in the Carbon merchant panel. Press **بررسی اتصال** in the settings to find out which. The details are logged under **WooCommerce › Status › Logs**, source `carbon-pay`.
+Usually the merchant code is wrong or your server's IP is not whitelisted in the Carbon panel. Press **بررسی اتصال** in the settings to find out which. The details are logged under **WooCommerce › Status › Logs**, source `carbon-pay`.
 </details>
 
 <details>

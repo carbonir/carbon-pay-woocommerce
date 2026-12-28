@@ -38,7 +38,7 @@ $carbon_pay_check_icons = [
             <div class="cp-check__head">
                 <div class="cp-row">
                     <span class="cp-tile"><i class="ph ph-shield-check" aria-hidden="true"></i></span>
-                    <span class="cp-row__text"><span class="cp-row__title">وضعیت اتصال به کربن</span><span class="cp-row__sub">کد پذیرنده و IP این سرور را با یک درخواست آزمایشی به کربن بررسی می‌کند. پرداختی ساخته نمی‌شود.</span></span>
+                    <span class="cp-row__text"><span class="cp-row__title">وضعیت اتصال به کربن</span><span class="cp-row__sub">کد پذیرنده و IP این سرور بررسی می‌شود.</span></span>
                 </div>
                 <button type="button" class="cp-btn cp-btn--outline cp-btn--sm" data-carbon-check-run><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>بررسی اتصال</span></button>
             </div>

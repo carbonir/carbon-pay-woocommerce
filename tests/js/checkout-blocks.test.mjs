@@ -55,14 +55,14 @@ test('registers the WC_Carbon_Pay method with settings from PHP', () => {
     assert.equal(method.canMakePayment(), true);
 });
 
-test('label is mark · کربن | پرداخت با قدرت خرید, whatever the title', () => {
+test('label is mark · کربن | پرداخت با قدرت خرید و تجمیع اعتبار, whatever the title', () => {
     const { win } = fakeWindow({ title: 'anything' });
     const method = blocks.buildPaymentMethod(win);
     const nodes = render(method.label);
 
     assert.ok(nodes.some((n) => n.props && n.props.className === 'carbon-pay cp-option-label'));
     assert.ok(nodes.some((n) => n.props && n.props.className === 'cp-mark'));
-    assert.equal(text(method.label), 'کربنپرداخت با قدرت خرید');
+    assert.equal(text(method.label), 'کربنپرداخت با قدرت خرید و تجمیع اعتبار');
 });
 
 test('content lists the purchasing-power sources as chips and the secure-page note', () => {
@@ -71,8 +71,9 @@ test('content lists the purchasing-power sources as chips and the secure-page no
     const nodes = render(content);
     const chips = nodes.filter((n) => n.props && n.props.className === 'cp-chip');
 
-    assert.deepEqual(chips.map(text), ['پول نقد', 'طلا و نقره', 'رمزارز', 'اعتبار و تسهیلات']);
+    assert.deepEqual(chips.map(text), ['پول نقد', 'طلا و نقره', 'رمزارز', 'تجمیع اعتبار و تسهیلات']);
     assert.match(text(content), /قدرت خرید شما در کربن/);
+    assert.match(text(content), /اعتبار چند سرویس را با هم/);
     assert.match(text(content), /صفحه امن کربن/);
     assert.doesNotMatch(text(content), /=|\+/, 'No equation (design 2a).');
 });
@@ -82,7 +83,7 @@ test('falls back to defaults when PHP sends nothing', () => {
     const method = blocks.buildPaymentMethod(win);
     assert.deepEqual(method.supports.features, ['products']);
     assert.equal(method.placeOrderButtonLabel, 'پرداخت با کربن');
-    assert.equal(method.ariaLabel, 'کربن — پرداخت با قدرت خرید');
+    assert.equal(method.ariaLabel, 'کربن — پرداخت با قدرت خرید و تجمیع اعتبار');
 });
 
 const TYPES = { SUCCESS: 'success', ERROR: 'error' };
