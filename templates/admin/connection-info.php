@@ -60,7 +60,7 @@ $carbon_pay_check_icons = [
             <div class="cp-check__head">
                 <div class="cp-row">
                     <span class="cp-tile"><i class="ph ph-identification-card" aria-hidden="true"></i></span>
-                    <span class="cp-row__text"><span class="cp-row__title">IP سرور وردپرس</span><span class="cp-row__sub">IP خروجی سرور را از ip.carbon.ir دریافت کنید و در پنل کاربری کربن ثبت کنید.</span></span>
+                    <span class="cp-row__text"><span class="cp-row__title">IP سرور وردپرس</span><span class="cp-row__sub">IP خروجی این سرور را ببینید و در پنل کاربری کربن ثبت کنید.</span></span>
                 </div>
                 <button type="button" class="cp-btn cp-btn--outline cp-btn--sm" data-carbon-ip-run><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>نمایش IP سرور</span></button>
             </div>

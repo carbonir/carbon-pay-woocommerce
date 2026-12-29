@@ -44,15 +44,15 @@ final class ServerIp
             return self::result(
                 'error',
                 'دریافت IP سرور انجام نشد',
-                sprintf('سرور به %s دسترسی ندارد (%s). فایروال، DNS یا پروکسی خروجی سرور را بررسی کنید.', self::ENDPOINT, $e->getMessage())
+                sprintf('سرور به سرویس دریافت IP دسترسی ندارد (%s). فایروال، DNS یا پروکسی خروجی سرور را بررسی کنید.', $e->getMessage())
             );
         }
 
         if (!$response->isSuccessful()) {
             return self::result(
                 'warning',
-                'پاسخ ip.carbon.ir قابل بررسی نبود',
-                sprintf('ip.carbon.ir پاسخ غیرمنتظره داد (HTTP %d). کمی بعد دوباره امتحان کنید.', $response->statusCode())
+                'پاسخ سرویس IP قابل بررسی نبود',
+                sprintf('سرویس IP پاسخ غیرمنتظره داد (HTTP %d). کمی بعد دوباره امتحان کنید.', $response->statusCode())
             );
         }
 
@@ -61,8 +61,8 @@ final class ServerIp
         if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
             return self::result(
                 'warning',
-                'پاسخ ip.carbon.ir قابل بررسی نبود',
-                'پاسخ ip.carbon.ir شامل IP معتبر نبود. کمی بعد دوباره امتحان کنید.'
+                'پاسخ سرویس IP قابل بررسی نبود',
+                'پاسخ سرویس IP شامل IP معتبر نبود. کمی بعد دوباره امتحان کنید.'
             );
         }
 

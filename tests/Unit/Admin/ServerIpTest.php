@@ -36,7 +36,7 @@ final class ServerIpTest extends TestCase
         $result = ServerIp::lookup($this->http);
 
         self::assertSame('warning', $result['status']);
-        self::assertSame('پاسخ ip.carbon.ir قابل بررسی نبود', $result['title']);
+        self::assertSame('پاسخ سرویس IP قابل بررسی نبود', $result['title']);
         self::assertArrayNotHasKey('ip', $result);
     }
 
@@ -68,7 +68,7 @@ final class ServerIpTest extends TestCase
 
         self::assertSame('error', $result['status']);
         self::assertSame('دریافت IP سرور انجام نشد', $result['title']);
-        self::assertStringContainsString('https://ip.carbon.ir/json', $result['text']);
+        self::assertStringContainsString('سرویس دریافت IP', $result['text']);
         self::assertStringContainsString('Could not resolve host', $result['text']);
     }
 }
