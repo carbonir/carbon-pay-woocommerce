@@ -32,7 +32,7 @@ bin/build-zip.sh && unzip -o dist/carbon-pay-for-woocommerce-*.zip -d /tmp/cpw &
 Needs `svn` and the SVN password of the `carbonir` account (set it at https://profiles.wordpress.org/me/profile/edit/group/3/?screen=svn-password; it is not the login password).
 
 ```bash
-VERSION=1.1.2
+VERSION=1.1.3
 REPO=$PWD                                   # this repository
 SVN=$HOME/carbon-pay-svn
 

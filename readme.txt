@@ -4,7 +4,7 @@ Tags: woocommerce, payment gateway, iran, bnpl, carbon
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.3-alpha.1
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,7 +91,7 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 
 == Changelog ==
 
-= 1.1.3-alpha.1 =
+= 1.1.3 =
 * New: «نمایش IP سرور» (Show server IP) in the gateway settings fetches the server's outgoing IP from ip.carbon.ir only when clicked, with a copy button.
 
 = 1.1.2 =
@@ -124,8 +124,8 @@ No. Refunds are handled with Carbon directly. WooCommerce can still record a man
 
 == Upgrade Notice ==
 
-= 1.1.3-alpha.1 =
-Alpha test build: adds a manual server IP lookup button to the gateway settings.
+= 1.1.3 =
+Adds a manual server IP lookup button to the gateway settings.
 
 = 1.1.2 =
 New payment method name at checkout and in the payments list. Nothing to set up.

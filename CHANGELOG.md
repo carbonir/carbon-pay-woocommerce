@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.3-alpha.1
+## 1.1.3
 
 ### Added
 - «نمایش IP سرور» in the gateway settings: requests `ip.carbon.ir` from the WordPress server and shows its outgoing IP with a copy button. The request runs only when the button is clicked.

@@ -4,7 +4,7 @@ Tags: woocommerce, payment gateway, carbon, bnpl, iran
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.3-alpha.1
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,7 +55,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Changelog ==
 
-= 1.1.3-alpha.1 =
+= 1.1.3 =
 * تازه: دکمه «نمایش IP سرور» در تنظیمات درگاه، فقط با کلیک روی دکمه IP خروجی سرور وردپرس را از ip.carbon.ir می‌گیرد و همراه دکمه کپی نشان می‌دهد.
 
 = 1.1.2 =
@@ -88,8 +88,8 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Upgrade Notice ==
 
-= 1.1.3-alpha.1 =
-نسخه آزمایشی آلفا: دکمه دریافت دستی IP سرور به تنظیمات درگاه اضافه شد.
+= 1.1.3 =
+دکمه دریافت دستی IP سرور به تنظیمات درگاه اضافه شد.
 
 = 1.1.2 =
 نام تازه روش پرداخت در صفحه پرداخت و فهرست پرداخت‌ها. به تنظیم تازه‌ای نیاز نیست.

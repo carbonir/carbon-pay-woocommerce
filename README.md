@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.1.2-F2541B">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.1.3-F2541B">
   <img alt="WordPress" src="https://img.shields.io/badge/WordPress-6.4%2B-21759B?logo=wordpress&logoColor=white">
   <img alt="WooCommerce" src="https://img.shields.io/badge/WooCommerce-8.9%2B-96588A?logo=woocommerce&logoColor=white">
   <img alt="PHP" src="https://img.shields.io/badge/PHP-7.4%20%E2%80%93%208.5-777BB4?logo=php&logoColor=white">
