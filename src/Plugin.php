@@ -7,6 +7,7 @@ use Carbon\Pay\Admin\ConnectionCheck;
 use Carbon\Pay\Admin\DashboardWidget;
 use Carbon\Pay\Admin\ReportsPage;
 use Carbon\Pay\Admin\OrderScreen;
+use Carbon\Pay\Admin\ServerIp;
 use Carbon\Pay\Admin\SettingsPage;
 use Carbon\Pay\Api\ApiException;
 use Carbon\Pay\Api\CarbonApi;
@@ -106,6 +107,7 @@ final class Plugin
         (new StatusView($this->tokenTtl()))->register();
         (new SettingsPage())->register();
         (new ConnectionCheck())->register();
+        (new ServerIp())->register();
         (new OrderScreen())->register();
 
         $reports = new Reports();
@@ -276,7 +278,7 @@ final class Plugin
         }
     }
 
-    private function httpClient(): HttpClient
+    public function httpClient(): HttpClient
     {
         $client = apply_filters('carbon_pay_http_client', null);
 

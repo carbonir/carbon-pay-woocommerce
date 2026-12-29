@@ -7,6 +7,15 @@
 
 add_filter('carbon_pay_http_client', static function () {
     return new class implements Carbon\Pay\Api\HttpClient {
+        public function get(string $url): Carbon\Pay\Api\Response
+        {
+            $log = get_option('cpw_requests', []);
+            $log[] = ['url' => $url];
+            update_option('cpw_requests', $log, false);
+
+            return new Carbon\Pay\Api\Response(200, '{"ip":"203.0.113.10"}');
+        }
+
         public function postJson(string $url, array $payload): Carbon\Pay\Api\Response
         {
             $log = get_option('cpw_requests', []);

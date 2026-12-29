@@ -3,6 +3,7 @@
 namespace Carbon\Pay\Gateway;
 
 use Carbon\Pay\Admin\ConnectionCheck;
+use Carbon\Pay\Admin\ServerIp;
 use Carbon\Pay\Admin\SettingsPage;
 use Carbon\Pay\Api\ApiException;
 use Carbon\Pay\Checkout\PayerDetails;
@@ -117,6 +118,7 @@ class Gateway extends WC_Payment_Gateway
             'callback_url' => Plugin::callbackBaseUrl(),
             'check_url' => admin_url('admin-ajax.php'),
             'check_nonce' => wp_create_nonce(ConnectionCheck::ACTION),
+            'server_ip_nonce' => wp_create_nonce(ServerIp::ACTION),
             'last_check' => ConnectionCheck::lastResult(Settings::load()->merchantCode()),
         ]);
         echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template.

@@ -136,3 +136,84 @@ test('a failed request still re-enables the button with a warning', async () => 
     assert.match(t.box.textContent, /بررسی انجام نشد/);
     assert.ok(!t.button.disabled);
 });
+
+/** The «نمایش IP سرور» block and a scripted fetch. */
+function ipWindow(reply) {
+    const box = node('div');
+    const block = node('div');
+    block.setAttribute('data-url', 'https://shop.test/wp-admin/admin-ajax.php');
+    block.setAttribute('data-nonce', 'n0nce');
+    block.querySelector = () => box;
+    const classes = new Set();
+    const button = {
+        disabled: false,
+        closest: (selector) => (selector === '[data-carbon-ip]' ? block : null),
+        classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) },
+    };
+    const requests = [];
+    const onClick = [];
+    const win = {
+        URLSearchParams,
+        document: {
+            addEventListener: (type, fn) => { if (type === 'click') onClick.push(fn); },
+            createElement: node,
+        },
+        fetch: (url, init) => { requests.push({ url, init }); return reply(); },
+    };
+    const target = { closest: (selector) => (selector === '.carbon-pay [data-carbon-ip-run]' ? button : null) };
+    const click = () => onClick.forEach((fn) => fn({ target }));
+    return { win, box, button, classes, requests, click };
+}
+
+test('server IP is not requested until the button is clicked', () => {
+    const t = ipWindow(() => Promise.resolve({ json: () => ({ success: true, data: { status: 'success' } }) }));
+    admin.initServerIp(t.win);
+
+    assert.deepEqual(t.requests, []);
+});
+
+test('server IP button requests ip.carbon.ir through admin-ajax and shows the IP', async () => {
+    const t = ipWindow(() => Promise.resolve({
+        json: () => ({ success: true, data: { status: 'success', title: 'IP سرور وردپرس', text: 'این IP خروجی سرور شماست.', ip: '89.219.65.80' } }),
+    }));
+    admin.initServerIp(t.win);
+
+    t.click();
+    assert.ok(t.button.disabled);
+    assert.ok(t.classes.has('is-busy'));
+    assert.equal(t.box.getAttribute('aria-busy'), 'true');
+    await settle();
+
+    assert.equal(t.requests[0].url, 'https://shop.test/wp-admin/admin-ajax.php');
+    assert.equal(t.requests[0].init.method, 'POST');
+    assert.equal(t.requests[0].init.credentials, 'same-origin');
+    assert.ok(t.requests[0].init.body instanceof URLSearchParams);
+    assert.deepEqual(Object.fromEntries(t.requests[0].init.body), {
+        action: 'carbon_pay_check_server_ip',
+        _ajax_nonce: 'n0nce',
+    });
+
+    const alert = t.box.children[0];
+    assert.equal(alert.className, 'cp-alert cp-alert--success');
+    assert.equal(alert.children[0].className, 'ph-fill ph-check-circle');
+    assert.match(alert.textContent, /IP سرور وردپرس/);
+    assert.match(alert.textContent, /89\.219\.65\.80/);
+    const copy = alert.children[1].children[2];
+    assert.equal(copy.className, 'cp-copy cp-copy--inline');
+    assert.equal(copy.children[1].getAttribute('data-copy'), '89.219.65.80');
+    assert.ok(!t.button.disabled);
+    assert.ok(!t.classes.has('is-busy'));
+    assert.equal(t.box.getAttribute('aria-busy'), null);
+});
+
+test('server IP failure still re-enables the button with a warning', async () => {
+    const t = ipWindow(() => Promise.reject(new Error('offline')));
+    admin.initServerIp(t.win);
+
+    t.click();
+    await settle();
+
+    assert.equal(t.box.children[0].className, 'cp-alert cp-alert--warning');
+    assert.match(t.box.textContent, /دریافت IP انجام نشد/);
+    assert.ok(!t.button.disabled);
+});

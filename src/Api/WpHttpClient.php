@@ -15,6 +15,18 @@ final class WpHttpClient implements HttpClient
         $this->timeout = $timeout;
     }
 
+    public function get(string $url): Response
+    {
+        $result = wp_remote_get($url, [
+            'timeout' => $this->timeout,
+            'redirection' => 0,
+            'headers' => ['Accept' => 'application/json'],
+            'user-agent' => $this->userAgent(),
+        ]);
+
+        return $this->response($result);
+    }
+
     public function postJson(string $url, array $payload): Response
     {
         $result = wp_remote_post($url, [
@@ -24,10 +36,23 @@ final class WpHttpClient implements HttpClient
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
             ],
-            'user-agent' => 'CarbonPay-WooCommerce/' . CARBON_PAY_VERSION . '; ' . home_url('/'),
+            'user-agent' => $this->userAgent(),
             'body' => wp_json_encode($payload),
         ]);
 
+        return $this->response($result);
+    }
+
+    private function userAgent(): string
+    {
+        return 'CarbonPay-WooCommerce/' . CARBON_PAY_VERSION . '; ' . home_url('/');
+    }
+
+    /**
+     * @param array|\WP_Error $result
+     */
+    private function response($result): Response
+    {
         if (is_wp_error($result)) {
             throw ApiException::network($result->get_error_message()); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- logged, never printed.
         }

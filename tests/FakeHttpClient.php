@@ -14,7 +14,7 @@ final class FakeHttpClient implements HttpClient
     /** @var array<int, Response|ApiException> */
     private $queue = [];
 
-    /** @var array<int, array{url: string, payload: array}> */
+    /** @var array<int, array{method: string, url: string, payload?: array}> */
     public $requests = [];
 
     public function respond(int $status, array $body): self
@@ -38,10 +38,22 @@ final class FakeHttpClient implements HttpClient
         return $this;
     }
 
+    public function get(string $url): Response
+    {
+        $this->requests[] = ['method' => 'GET', 'url' => $url];
+
+        return $this->next($url);
+    }
+
     public function postJson(string $url, array $payload): Response
     {
-        $this->requests[] = ['url' => $url, 'payload' => $payload];
+        $this->requests[] = ['method' => 'POST', 'url' => $url, 'payload' => $payload];
 
+        return $this->next($url);
+    }
+
+    private function next(string $url): Response
+    {
         $next = array_shift($this->queue);
         if ($next === null) {
             throw new \LogicException('FakeHttpClient: no response queued for ' . $url);

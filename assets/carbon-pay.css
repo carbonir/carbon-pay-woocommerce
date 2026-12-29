@@ -196,6 +196,7 @@
 .carbon-pay .cp-alert__body { display: grid; gap: 2px; min-width: 0; }
 .carbon-pay .cp-alert__title { font-weight: 600; font-size: 14px; }
 .carbon-pay .cp-alert__text { color: var(--cp-text); text-wrap: pretty; }
+.carbon-pay .cp-alert__body .cp-copy { margin-top: 8px; }
 .carbon-pay .cp-alert--error   { background: var(--cp-error-bg); }
 .carbon-pay .cp-alert--error > i   { color: var(--cp-error); }
 .carbon-pay .cp-alert--warning { background: var(--cp-warning-bg); }
